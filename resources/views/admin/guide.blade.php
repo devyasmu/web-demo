@@ -36,6 +36,7 @@
             'komentar' => 'Komentar',
         ],
         'Lain-lain' => [
+            'pembaruan' => 'Pembaruan website',
             'rutinitas' => 'Rutinitas admin',
             'masalah' => 'Masalah umum & solusi',
         ],
@@ -419,6 +420,18 @@
         </x-admin.guide-section>
 
         {{-- ================================================================ LAIN-LAIN --}}
+        <x-admin.guide-section id="pembaruan" title="Pembaruan website" icon="bi bi-cloud-download"
+            :admin="route('admin.update.index')">
+            <p>Memasang perbaikan dan fitur terbaru tanpa perlu masuk ke server.</p>
+            <ol>
+                <li>Buka menu <strong>Pembaruan</strong>. Halaman ini otomatis mengecek versi terbaru.</li>
+                <li>Jika ada versi baru, klik <strong>Perbarui Sekarang</strong> dan tunggu sampai muncul pesan berhasil.</li>
+                <li>Buka website dan pastikan tampilannya normal.</li>
+            </ol>
+            <p>Artikel, foto, pengaturan, dan akun admin tidak berubah.</p>
+            <div class="guide-warn">Jika kode website pernah diubah khusus untuk sekolah Anda, perubahan itu akan tertimpa. Tanyakan dulu ke pengelola teknis.</div>
+        </x-admin.guide-section>
+
         <x-admin.guide-section id="rutinitas" title="Rutinitas admin" icon="bi bi-calendar-check">
             <div class="row">
                 <div class="col-md-4">
@@ -435,6 +448,7 @@
                         <li>Nonaktifkan pengumuman dan slider yang sudah lewat.</li>
                         <li>Cek semua nomor <strong>CP Lembaga</strong> masih aktif.</li>
                         <li>Buka website dari HP: pastikan tampilan rapi.</li>
+                        <li>Cek menu <strong>Pembaruan</strong>.</li>
                     </ul>
                 </div>
                 <div class="col-md-4">

@@ -5,7 +5,7 @@ Panduan memasang aplikasi ini di server sendiri: VPS dengan aaPanel atau Nginx, 
 ## Kebutuhan
 
 - PHP **8.1, 8.2, atau 8.3**. PHP 8.4 ke atas belum didukung oleh versi Laravel yang dipakai.
-- Ekstensi PHP: `fileinfo`, `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `gd`
+- Ekstensi PHP: `fileinfo`, `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `gd`, `zip` (untuk pembaruan dari panel admin)
 - Fungsi PHP yang tidak boleh dinonaktifkan: `putenv`, `proc_open`, `proc_get_status`, `symlink`
 - MySQL 5.7+ atau MariaDB 10.3+
 - Composer 2
@@ -191,11 +191,28 @@ Kiriman yang diblokir dicatat di `storage/logs/laravel.log` dengan pesan `Commen
 
 ## Pembaruan
 
+### Lewat panel admin
+
+Masuk admin, buka menu **Pembaruan**, lalu klik **Perbarui Sekarang**. Aplikasi mengunduh branch `main` dari GitHub, mengganti file yang berubah, lalu menjalankan migrasi database. Tidak perlu SSH, git, atau composer.
+
+- Situs yang belum punya menu **Pembaruan** harus diperbarui manual satu kali dulu.
+- Semua folder situs harus bisa ditulis oleh user web server (`chown -R www:www /path/folder-situs`) dan ekstensi PHP `zip` harus aktif.
+- `.env`, `storage/`, `vendor/`, `.htaccess`, dan `public/robots.txt` tidak disentuh. File kode lain yang diubah langsung di server akan tertimpa.
+- Versi yang mengubah dependensi composer ditolak sebelum ada file yang berubah. Pasang versi seperti itu dengan cara manual di bawah.
+- File lama dari pembaruan terakhir disimpan di `storage/app/updates/backup/`. Database tidak dicadangkan.
+- Matikan fitur ini dengan `UPDATE_ENABLED=false`. Ganti sumbernya dengan `UPDATE_REPO` dan `UPDATE_BRANCH` (repo harus publik).
+
+### Manual lewat SSH
+
+`git reset --hard` membuang perubahan kode yang dibuat langsung di server. Perintah ini dipakai karena `git pull` akan gagal di situs yang pernah diperbarui lewat panel admin.
+
 ```bash
-git pull
+git fetch origin
+git reset --hard origin/main
 composer install --no-dev --optimize-autoloader
 php artisan migrate --force
 php artisan optimize:clear
+chown -R www:www /path/folder-situs    # sesuaikan user web server
 ```
 
 ## Masalah umum

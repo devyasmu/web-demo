@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialControll
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\InstitutionContactController as AdminInstitutionContactController;
+use App\Http\Controllers\Admin\UpdateController;
 use App\Http\Controllers\Public\PostController;
 use App\Http\Controllers\Public\GalleryController;
 use App\Http\Controllers\Public\ContactController;
@@ -104,6 +105,11 @@ Route::post('/logout', [App\Http\Controllers\Auth\LoginController::class, 'logou
 Route::prefix('admin')->middleware(['admin.hidden', 'auth'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::view('panduan', 'admin.guide')->name('admin.guide');
+
+    // Pembaruan website dari GitHub
+    Route::get('pembaruan', [UpdateController::class, 'index'])->name('admin.update.index');
+    Route::post('pembaruan', [UpdateController::class, 'store'])->middleware('throttle:5,1')->name('admin.update.store');
+    Route::post('pembaruan/cek', [UpdateController::class, 'check'])->middleware('throttle:10,1')->name('admin.update.check');
     
     // Site Settings
     Route::resource('site-settings', SiteSettingController::class)->only(['index', 'update'])->names([

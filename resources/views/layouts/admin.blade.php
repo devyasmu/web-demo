@@ -306,6 +306,13 @@
                             </a>
                         </li>
                         
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.update*') ? 'active' : '' }}" href="{{ route('admin.update.index') }}">
+                                <i class="bi bi-cloud-download"></i>
+                                Pembaruan
+                            </a>
+                        </li>
+
                         <li class="nav-item mt-3">
                             <a class="nav-link" href="{{ route('home') }}" target="_blank">
                                 <i class="bi bi-eye"></i>
