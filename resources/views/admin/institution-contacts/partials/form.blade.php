@@ -79,7 +79,7 @@
     <div class="form-check">
         <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
                value="1" {{ old('is_active', $institutionContact->is_active ?? true) ? 'checked' : '' }}>
-        <label class="form-check-label" for="is_active">Aktif dan tampil di beranda</label>
+        <label class="form-check-label" for="is_active">Aktif dan tampil di website</label>
     </div>
 </div>
 

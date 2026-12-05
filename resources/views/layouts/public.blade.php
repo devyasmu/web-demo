@@ -665,10 +665,9 @@
             z-index: 1040;
             align-items: center;
             justify-content: center;
-            /* Mobile: above bottom nav */
-            bottom: 60px;
-            left: 50%;
-            transform: translateX(-50%);
+            /* Mobile: kanan bawah, di atas navigasi bawah */
+            bottom: 76px;
+            right: 16px;
         }
         
         @media (min-width: 768px) {
@@ -676,8 +675,6 @@
                 /* Desktop: bottom-right corner */
                 bottom: 24px;
                 right: 24px;
-                left: auto;
-                transform: none;
                 width: 44px;
                 height: 44px;
                 font-size: 1.35rem;
@@ -696,13 +693,75 @@
         }
         
         .scroll-to-top-btn:active {
-            transform: translateX(-50%) scale(0.95);
+            transform: scale(0.95);
         }
-        
+
+        /* Tombol WhatsApp: menempati posisi tombol scroll, lalu naik saat tombol scroll muncul */
+        .wa-float {
+            --wa-bottom: 76px;
+            --wa-size: 48px;
+            position: fixed;
+            right: 12px;
+            bottom: var(--wa-bottom);
+            z-index: 1041;
+            transition: bottom 0.2s ease;
+        }
+        .scroll-to-top-btn.visible ~ .wa-float { bottom: calc(var(--wa-bottom) + 54px); }
+        .wa-float-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: var(--wa-size);
+            height: var(--wa-size);
+            border-radius: 50%;
+            background: #128c7e;
+            color: #fff;
+            font-size: 1.6rem;
+            text-decoration: none;
+            cursor: pointer;
+            list-style: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        }
+        .wa-float-btn::-webkit-details-marker { display: none; }
+        .wa-float-btn:hover { background: #0f766a; color: #fff; }
+        .wa-float-btn:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px #128c7e; }
+        .wa-float-panel {
+            position: absolute;
+            right: 0;
+            bottom: calc(100% + 12px);
+            width: min(320px, calc(100vw - 24px));
+            max-height: min(420px, calc(100vh - 260px));
+            overflow-y: auto;
+            padding: 14px;
+            border-radius: 16px;
+            background: #fff;
+            color: #1f2937;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+        }
+        .wa-float-title { display: block; margin-bottom: 8px; }
+        .wa-float-panel a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: 10px;
+            color: inherit;
+            text-decoration: none;
+        }
+        .wa-float-panel a:hover,
+        .wa-float-panel a:focus-visible { background: #eef6f4; }
+        .wa-float-panel a > i { color: #128c7e; font-size: 1.35rem; }
+        .wa-float-panel a strong,
+        .wa-float-panel a small { display: block; line-height: 1.35; }
+        .wa-float-panel a small { color: #5b6472; }
         @media (min-width: 768px) {
-            .scroll-to-top-btn:active {
-                transform: scale(0.95);
-            }
+            .wa-float { --wa-bottom: 92px; right: 22px; }
+        }
+        @media (min-width: 992px) {
+            .wa-float { --wa-bottom: 24px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .wa-float { transition: none; }
         }
         
         /* Bottom mobile wrapper */
@@ -947,6 +1006,9 @@
     <button type="button" id="scrollToTopBtn" class="scroll-to-top-btn" aria-label="Scroll ke atas" title="Scroll ke atas">
         <i class="bi bi-chevron-up"></i>
     </button>
+
+    <!-- Tombol WhatsApp: harus setelah tombol scroll (dipakai selektor CSS) -->
+    <x-whatsapp-float :settings="$siteSettings ?? null" />
 
     <!-- Bottom Mobile Nav (mobile only) -->
     <div class="bottom-mobile-wrapper">

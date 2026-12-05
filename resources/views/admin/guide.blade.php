@@ -261,7 +261,7 @@
 
         <x-admin.guide-section id="cp-lembaga" title="CP Lembaga" icon="bi bi-whatsapp"
             :admin="route('admin.institution-contacts.index')" :public="route('home')"
-            where="bagian kontak WhatsApp di beranda. Pengunjung memilih unit, lalu langsung membuka chat WhatsApp.">
+            where="tombol WhatsApp di pojok kanan bawah semua halaman. Jika ada beberapa unit, pengunjung memilih dulu; jika hanya satu, chat langsung terbuka. Jika kosong, dipakai nomor telepon di Pengaturan Website.">
             <ul>
                 <li><strong>Nama</strong>: nama unit/bagian, misalnya "Admin PPDB", "Tata Usaha", "MTs", "MA".</li>
                 <li><strong>Telepon</strong>: nomor WhatsApp. Boleh ditulis <code>0812…</code>, otomatis diubah ke format <code>62…</code>.</li>

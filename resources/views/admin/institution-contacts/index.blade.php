@@ -23,7 +23,7 @@
 
                 <div class="alert alert-info">
                     <i class="bi bi-info-circle me-2"></i>
-                    Data aktif di sini langsung muncul di footer beranda sebagai pilihan WhatsApp per lembaga.
+                    Data aktif di sini langsung muncul sebagai pilihan di tombol WhatsApp pojok kanan bawah website.
                 </div>
 
                 @if($institutionContacts->count() > 0)
@@ -84,7 +84,7 @@
                     <div class="text-center py-4">
                         <i class="bi bi-whatsapp display-1 text-muted"></i>
                         <h5 class="mt-3">Belum ada CP lembaga</h5>
-                        <p class="text-muted">Tambahkan lembaga agar muncul sebagai pilihan WhatsApp di footer beranda.</p>
+                        <p class="text-muted">Tambahkan lembaga agar muncul sebagai pilihan di tombol WhatsApp website.</p>
                         <a href="{{ route('admin.institution-contacts.create') }}" class="btn btn-primary">
                             <i class="bi bi-plus-circle"></i> Tambah CP Lembaga Pertama
                         </a>

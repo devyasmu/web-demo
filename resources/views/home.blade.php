@@ -12,7 +12,6 @@
     $featureList = collect($features ?? []);
     $statisticList = collect($statistics ?? []);
     $quickLinkList = collect($quickLinks ?? []);
-    $institutionContactList = collect($institutionContacts ?? []);
 
     $siteName = $siteSettings->site_name ?? 'Web Demo Pendidikan';
     $siteDescription = $siteSettings->site_description ?? 'Website demo pendidikan yang siap disesuaikan untuk profil lembaga, berita, galeri, dan layanan informasi.';
@@ -69,18 +68,6 @@
             ['title' => 'Kontak', 'url' => route('contacts.index'), 'icon' => 'bi bi-chat-dots', 'external' => false],
         ]);
 
-    $institutionContactsResolved = $institutionContactList->count() > 0
-        ? $institutionContactList
-        : collect([
-            (object) ['name' => 'Yayasan', 'contact_person' => null, 'phone' => $siteSettings->phone ?? null, 'description' => 'Informasi umum dan kemitraan', 'icon' => 'bi bi-whatsapp'],
-            (object) ['name' => 'MTs', 'contact_person' => null, 'phone' => $siteSettings->phone ?? null, 'description' => 'Informasi jenjang madrasah tsanawiyah', 'icon' => 'bi bi-whatsapp'],
-            (object) ['name' => 'SMP', 'contact_person' => null, 'phone' => $siteSettings->phone ?? null, 'description' => 'Informasi jenjang sekolah menengah pertama', 'icon' => 'bi bi-whatsapp'],
-            (object) ['name' => 'MA', 'contact_person' => null, 'phone' => $siteSettings->phone ?? null, 'description' => 'Informasi jenjang madrasah aliyah', 'icon' => 'bi bi-whatsapp'],
-            (object) ['name' => 'SMA', 'contact_person' => null, 'phone' => $siteSettings->phone ?? null, 'description' => 'Informasi jenjang sekolah menengah atas', 'icon' => 'bi bi-whatsapp'],
-            (object) ['name' => 'SMK', 'contact_person' => null, 'phone' => $siteSettings->phone ?? null, 'description' => 'Informasi jenjang sekolah menengah kejuruan', 'icon' => 'bi bi-whatsapp'],
-        ]);
-
-    $whatsappUrl = \App\Helpers\ContactHelper::whatsappUrl($siteSettings->phone ?? null, 'Halo, saya ingin bertanya tentang layanan Web Demo Pendidikan.');
     $programCount = $programList->count();
     $postCount = $postList->count();
     $testimonialCount = $testimonialList->count();
@@ -301,41 +288,6 @@
 
 <footer class="home-footer">
     <div class="home-wrap">
-        <div class="home-footer-panel">
-            <div class="home-footer-main">
-                <div class="home-kicker"><i class="bi bi-stars"></i> Kontak Beranda</div>
-                <h2>Pilih CP lembaga yang tepat, lalu mulai percakapan.</h2>
-                <p>Footer beranda ini menjadi pusat aksi terakhir. Untuk sementara pilihan lembaga memakai nomor WhatsApp global dari Site Settings dengan pesan otomatis sesuai lembaga tujuan.</p>
-            </div>
-            <div class="home-footer-contact">
-                <h3>Hubungi via WhatsApp</h3>
-                <p>Modul CP per lembaga belum tersedia di admin. Struktur ini siap dihubungkan setelah modul dibuat.</p>
-                <div class="home-wa-options">
-                    @foreach($institutionContactsResolved as $contact)
-                        @php
-                            $contactMessage = 'Halo, saya ingin menghubungi ' . $contact->name . ' Web Demo Pendidikan.';
-                            $contactUrl = \App\Helpers\ContactHelper::whatsappUrl($contact->phone ?? null, $contactMessage);
-                            $contactDescription = $contact->contact_person
-                                ? $contact->contact_person . ' - ' . ($contact->description ?: 'Informasi lembaga')
-                                : ($contact->description ?: 'Informasi lembaga');
-                        @endphp
-                        @if($contactUrl)
-                            <a class="home-wa-option" href="{{ $contactUrl }}" target="_blank" rel="noopener noreferrer">
-                                <i class="{{ $contact->icon ?: 'bi bi-whatsapp' }}"></i>
-                                <span><strong>{{ $contact->name }}</strong><span>{{ $contactDescription }}</span></span>
-                                <small>Chat</small>
-                            </a>
-                        @else
-                            <a class="home-wa-option" href="{{ route('contacts.index') }}">
-                                <i class="{{ $contact->icon ?: 'bi bi-chat-dots' }}"></i>
-                                <span><strong>{{ $contact->name }}</strong><span>{{ $contactDescription }}</span></span>
-                                <small>Kontak</small>
-                            </a>
-                        @endif
-                    @endforeach
-                </div>
-            </div>
-        </div>
         <div class="home-footer-bottom">
             <div class="home-footer-brand">
                 @if(isset($siteSettings) && $siteSettings->logo)
@@ -637,8 +589,7 @@ body {
 }
 
 .home-section h2,
-.home-metrics-title h2,
-.home-footer-main h2 {
+.home-metrics-title h2 {
     max-width: 920px;
     margin: 10px 0 0;
     font-size: clamp(1.95rem, 3.2vw, 3.55rem);
@@ -945,111 +896,13 @@ body {
 .home-footer {
     background: #101825;
     color: #ffffff;
-    padding: 86px 0 28px;
-}
-
-.home-footer-panel {
-    display: grid;
-    grid-template-columns: minmax(0, 1.16fr) minmax(460px, 0.84fr);
-    gap: clamp(24px, 4vw, 54px);
-    align-items: stretch;
-    margin-bottom: 42px;
-}
-
-.home-footer-main {
-    border-radius: 28px;
-    background:
-        linear-gradient(135deg, rgba(221, 169, 55, 0.18), rgba(18, 102, 79, 0.12)),
-        rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    padding: clamp(28px, 5vw, 58px);
-}
-
-.home-footer-main h2 {
-    color: #ffffff;
-    max-width: 940px;
-    font-size: clamp(2rem, 3.6vw, 4rem);
-}
-
-.home-footer-main p {
-    max-width: 840px;
-    color: rgba(255, 255, 255, 0.72);
-    line-height: 1.85;
-    margin: 18px 0 0;
-}
-
-.home-footer-contact {
-    border-radius: 28px;
-    background: #ffffff;
-    color: var(--home-ink);
-    padding: 24px;
-    box-shadow: var(--home-shadow);
-}
-
-.home-footer-contact h3 {
-    margin: 0 0 8px;
-    font-size: 1.35rem;
-    font-weight: 900;
-}
-
-.home-footer-contact > p {
-    margin: 0 0 18px;
-    color: var(--home-muted);
-    line-height: 1.65;
-}
-
-.home-wa-options {
-    display: grid;
-    gap: 10px;
-}
-
-.home-wa-option {
-    display: grid;
-    grid-template-columns: 44px 1fr auto;
-    gap: 12px;
-    align-items: center;
-    border-radius: 16px;
-    background: #f5f7f2;
-    border: 1px solid var(--home-line);
-    padding: 12px;
-    color: var(--home-ink) !important;
-    text-decoration: none;
-}
-
-.home-wa-option i {
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 14px;
-    background: var(--home-green);
-    color: #ffffff;
-    font-size: 1.25rem;
-}
-
-.home-wa-option strong,
-.home-wa-option span {
-    display: block;
-}
-
-.home-wa-option span span {
-    color: var(--home-muted);
-    font-size: 0.82rem;
-    margin-top: 3px;
-}
-
-.home-wa-option small {
-    color: var(--home-green);
-    font-weight: 900;
+    padding: 48px 0 28px;
 }
 
 .home-footer-bottom {
     display: grid;
     grid-template-columns: 1.2fr 0.8fr 0.8fr;
     gap: 26px;
-    padding-top: 28px;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .home-footer-brand {
@@ -1105,7 +958,6 @@ body {
         font-size: clamp(2.65rem, 6vw, 4.6rem);
     }
 
-    .home-footer-panel,
     .home-metrics {
         grid-template-columns: 1fr;
     }
@@ -1179,22 +1031,6 @@ body {
 
     .home-section-head {
         display: block;
-    }
-
-    .home-footer-panel {
-        gap: 18px;
-    }
-
-    .home-footer-contact {
-        padding: 18px;
-    }
-
-    .home-wa-option {
-        grid-template-columns: 40px 1fr;
-    }
-
-    .home-wa-option small {
-        grid-column: 2;
     }
 }
 
