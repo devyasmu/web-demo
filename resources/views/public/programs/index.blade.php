@@ -12,7 +12,7 @@
                 <h1 class="display-4 fw-bold mb-3" style="color: var(--primary-color);">
                     <i class="bi bi-bookmark-star me-3"></i>Program Unggulan
                 </h1>
-                <p class="lead text-muted">Program-program terbaik yang kami tawarkan untuk kemajuan pendidikan</p>
+                <p class="lead text-muted">{{ \App\Helpers\SiteText::get($siteSettings ?? null, 'programs_intro') }}</p>
             </div>
         </div>
     </div>

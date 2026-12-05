@@ -26,6 +26,7 @@ class SiteSetting extends Model
         'meta_title',
         'meta_description',
         'meta_keywords',
+        'texts',
         // Theme Colors
         'primary_color',
         'secondary_color',
@@ -76,5 +77,9 @@ class SiteSetting extends Model
         'footer_border_color',
         'footer_social_bg_color',
         'footer_social_hover_color',
+    ];
+
+    protected $casts = [
+        'texts' => 'array',
     ];
 }

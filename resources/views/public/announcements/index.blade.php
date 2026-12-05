@@ -12,7 +12,7 @@
                 <h1 class="display-4 fw-bold mb-3" style="color: var(--primary-color);">
                     <i class="bi bi-megaphone me-3"></i>Pengumuman
                 </h1>
-                <p class="lead text-muted">Informasi dan pengumuman terbaru dari yayasan</p>
+                <p class="lead text-muted">{{ \App\Helpers\SiteText::get($siteSettings ?? null, 'announcements_intro') }}</p>
             </div>
         </div>
     </div>

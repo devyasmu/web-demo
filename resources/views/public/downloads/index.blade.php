@@ -12,7 +12,7 @@
                 <h1 class="display-4 fw-bold mb-3" style="color: var(--primary-color);">
                     <i class="bi bi-download me-3"></i>Download
                 </h1>
-                <p class="lead text-muted">Dokumen dan file yang dapat diunduh</p>
+                <p class="lead text-muted">{{ \App\Helpers\SiteText::get($siteSettings ?? null, 'downloads_intro') }}</p>
             </div>
         </div>
     </div>

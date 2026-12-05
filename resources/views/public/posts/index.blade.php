@@ -12,7 +12,7 @@
                 <h1 class="display-4 fw-bold mb-3" style="color: var(--primary-color);">
                     <i class="bi bi-newspaper me-3"></i>Artikel Terbaru
                 </h1>
-                <p class="lead text-muted">Temukan artikel dan berita terbaru dari yayasan kami</p>
+                <p class="lead text-muted">{{ \App\Helpers\SiteText::get($siteSettings ?? null, 'posts_intro') }}</p>
             </div>
         </div>
     </div>

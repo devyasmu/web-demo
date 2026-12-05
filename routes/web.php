@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SiteSettingController;
+use App\Http\Controllers\Admin\SiteTextController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\RunningTextController;
 use App\Http\Controllers\Admin\MenuController;
@@ -119,6 +120,10 @@ Route::prefix('admin')->middleware(['admin.hidden', 'auth'])->group(function () 
     Route::post('site-settings/reset-theme', [SiteSettingController::class, 'resetTheme'])->name('admin.site-settings.reset-theme');
     Route::post('change-password', [SiteSettingController::class, 'changePassword'])->name('admin.change-password');
     
+    // Teks halaman publik
+    Route::get('site-texts', [SiteTextController::class, 'index'])->name('admin.site-texts.index');
+    Route::put('site-texts', [SiteTextController::class, 'update'])->name('admin.site-texts.update');
+
     // Image Upload
     Route::post('upload-image', [App\Http\Controllers\Admin\ImageUploadController::class, 'upload'])->name('upload-image');
     

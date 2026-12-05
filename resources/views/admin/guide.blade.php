@@ -12,6 +12,7 @@
         ],
         'Tampilan & identitas' => [
             'pengaturan' => 'Pengaturan Website',
+            'teks-website' => 'Teks Website',
             'slider' => 'Slider',
             'running-text' => 'Running Text',
             'menu' => 'Menu',
@@ -213,6 +214,16 @@
             <div class="guide-warn"><strong>Ganti warna sedikit demi sedikit.</strong> Simpan, lalu cek tampilan website. Pastikan tulisan tetap mudah dibaca di atas warna latar.</div>
         </x-admin.guide-section>
 
+        <x-admin.guide-section id="teks-website" title="Teks Website" icon="bi bi-fonts"
+            :admin="route('admin.site-texts.index')" :public="route('home')"
+            where="judul tiap bagian di beranda, halaman Visi dan Misi, Tentang Kami, serta kalimat pembuka halaman Berita, Galeri, dan lainnya.">
+            <ul>
+                <li>Ganti teks bawaan dengan kalimat lembaga Anda, terutama <strong>Visi</strong> dan <strong>Misi</strong>.</li>
+                <li>Untuk daftar, tulis satu butir per baris. Misi dan nilai boleh diberi keterangan dengan tanda <code>|</code>, misalnya <code>Kejujuran | Berkata dan bertindak benar</code>.</li>
+                <li>Kosongkan kolom untuk kembali ke teks bawaan.</li>
+            </ul>
+        </x-admin.guide-section>
+
         <x-admin.guide-section id="slider" title="Slider" icon="bi bi-images"
             :admin="route('admin.sliders.index')" :public="route('home')"
             where="gambar besar bergantian di bagian paling atas beranda.">
@@ -369,7 +380,10 @@
             :admin="route('admin.statistics.index')" :public="route('home')"
             where="deretan angka di beranda (jumlah siswa, guru, prestasi, …).">
             <ul>
-                <li><strong>Judul</strong>: "Siswa Aktif". <strong>Nilai</strong>: "480" atau "75+". Nilai boleh berisi teks.</li>
+                <li><strong>Judul</strong>: "Siswa Aktif". <strong>Nilai</strong>: "480" atau "75+". Nilai boleh berisi teks. Isinya bebas, tidak harus jumlah siswa; misalnya "Prestasi Nasional", "Alumni", atau "Hafiz Al-Qur'an".</li>
+                <li>Teks di kotak berwarna sebelah kiri angka diatur di menu <a href="#teks-website">Teks Website</a>.</li>
+                <li>Beranda menampilkan 4 statistik aktif pertama sesuai <em>Urutan</em>.</li>
+                <li>Angka bergerak naik dari 0 saat pengunjung sampai di bagian ini. Nilai seperti "24/7" atau "2025/2026" tampil diam.</li>
                 <li>Perbarui angka setiap awal tahun pelajaran.</li>
             </ul>
         </x-admin.guide-section>

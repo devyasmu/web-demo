@@ -12,7 +12,7 @@
                 <h1 class="display-4 fw-bold mb-3" style="color: var(--primary-color);">
                     <i class="bi bi-telephone me-3"></i>Hubungi Kami
                 </h1>
-                <p class="lead text-muted">Kami siap membantu dan menjawab pertanyaan Anda</p>
+                <p class="lead text-muted">{{ \App\Helpers\SiteText::get($siteSettings ?? null, 'contacts_intro') }}</p>
             </div>
         </div>
     </div>
@@ -142,7 +142,7 @@
                             <i class="bi bi-geo-alt-fill me-3 mt-1" style="color: var(--primary-color); font-size: 1.2rem;"></i>
                             <div>
                                 <h6 class="mb-1">Alamat</h6>
-                                <p class="text-muted mb-0">{{ $siteSettings->address ?? 'Alamat yayasan belum diatur' }}</p>
+                                <p class="text-muted mb-0">{{ $siteSettings->address ?? 'Alamat belum diatur' }}</p>
                             </div>
                         </div>
                     </div>

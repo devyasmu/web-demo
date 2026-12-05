@@ -12,7 +12,7 @@
                 <h1 class="display-4 fw-bold mb-3" style="color: var(--primary-color);">
                     <i class="bi bi-chat-quote me-3"></i>Testimoni
                 </h1>
-                <p class="lead text-muted">Kata-kata dari mereka yang telah merasakan manfaat program kami</p>
+                <p class="lead text-muted">{{ \App\Helpers\SiteText::get($siteSettings ?? null, 'testimonials_intro') }}</p>
             </div>
         </div>
     </div>

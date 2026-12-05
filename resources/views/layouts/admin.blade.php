@@ -175,6 +175,13 @@
                         </li>
                         
                         <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.site-texts*') ? 'active' : '' }}" href="{{ route('admin.site-texts.index') }}">
+                                <i class="bi bi-fonts"></i>
+                                Teks Website
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.sliders*') ? 'active' : '' }}" href="{{ route('admin.sliders.index') }}">
                                 <i class="bi bi-images"></i>
                                 Slider

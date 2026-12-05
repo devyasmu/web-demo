@@ -21,6 +21,8 @@
                     </div>
                 @endif
 
+                <p class="text-muted">Beranda menampilkan 4 statistik aktif pertama sesuai urutan. Judul dan nilainya bebas, misalnya "Prestasi Nasional" dan "75+". Judul bagiannya diatur di menu <a href="{{ route('admin.site-texts.index') }}#text_statistics_label">Teks Website</a>.</p>
+
                 @if($statistics->count() > 0)
                     <div class="table-responsive">
                         <table class="table table-striped">

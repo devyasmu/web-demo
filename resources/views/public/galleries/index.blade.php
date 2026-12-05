@@ -12,7 +12,7 @@
                 <h1 class="display-4 fw-bold mb-3" style="color: var(--primary-color);">
                     <i class="bi bi-images me-3"></i>Galeri Foto
                 </h1>
-                <p class="lead text-muted">Koleksi foto dan dokumentasi kegiatan yayasan</p>
+                <p class="lead text-muted">{{ \App\Helpers\SiteText::get($siteSettings ?? null, 'galleries_intro') }}</p>
             </div>
         </div>
     </div>

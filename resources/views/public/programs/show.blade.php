@@ -111,7 +111,7 @@
                         </p>
                         <p class="mb-0">
                             <i class="bi bi-geo-alt me-2"></i>
-                            <strong>Alamat:</strong> {{ $siteSettings->address ?? 'Alamat yayasan' }}
+                            <strong>Alamat:</strong> {{ $siteSettings->address ?? 'Alamat belum diatur' }}
                         </p>
                     </div>
                 </div>

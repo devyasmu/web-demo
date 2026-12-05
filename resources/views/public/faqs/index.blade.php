@@ -12,7 +12,7 @@
                 <h1 class="display-4 fw-bold mb-3" style="color: var(--primary-color);">
                     <i class="bi bi-question-circle me-3"></i>FAQ
                 </h1>
-                <p class="lead text-muted">Pertanyaan yang sering diajukan dan jawabannya</p>
+                <p class="lead text-muted">{{ \App\Helpers\SiteText::get($siteSettings ?? null, 'faqs_intro') }}</p>
             </div>
         </div>
     </div>

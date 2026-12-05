@@ -13,6 +13,7 @@
     $statisticList = collect($statistics ?? []);
     $quickLinkList = collect($quickLinks ?? []);
 
+    $text = fn (string $key) => \App\Helpers\SiteText::get($siteSettings ?? null, $key);
     $siteName = $siteSettings->site_name ?? 'Web Demo Pendidikan';
     $siteDescription = $siteSettings->site_description ?? 'Website demo pendidikan yang siap disesuaikan untuk profil lembaga, berita, galeri, dan layanan informasi.';
     $siteTagline = $siteSettings->site_tagline ?? null;
@@ -91,7 +92,7 @@
     <div class="home-wrap">
         <div class="home-hero-grid">
             <div class="home-hero-copy">
-                <div class="home-kicker"><i class="bi bi-stars"></i> Demo Website Pendidikan</div>
+                <div class="home-kicker"><i class="bi bi-stars"></i> {{ $text('hero_label') }}</div>
                 <h1 data-hero-headline>{{ $heroHeadline }}</h1>
                 <p data-hero-description>{{ $heroDescription }}</p>
                 <div class="home-actions">
@@ -101,15 +102,15 @@
                     </a>
                     <a class="home-btn home-btn-glass" href="{{ route('galleries.index') }}">
                         <i class="bi bi-play-circle"></i>
-                        <span>Lihat Kegiatan</span>
+                        <span>{{ $text('hero_button') }}</span>
                     </a>
                 </div>
             </div>
             <aside class="home-live-card">
                 <div class="home-live-head">
                     <div>
-                        <span>Demo Pulse</span>
-                        <strong>Aktif hari ini</strong>
+                        <span>{{ $text('summary_label') }}</span>
+                        <strong>{{ $text('summary_title') }}</strong>
                     </div>
                     <span class="home-live-dot"></span>
                 </div>
@@ -140,15 +141,15 @@
 <section class="home-section home-story">
     <div class="home-wrap home-story-grid">
         <div>
-            <div class="home-section-label">Fokus Pendidikan</div>
-            <h2>Rapi secara sistem, hangat secara pengalaman.</h2>
+            <div class="home-section-label">{{ $text('focus_label') }}</div>
+            <h2>{{ $text('focus_title') }}</h2>
         </div>
         <div>
             <p>{{ $siteDescription }}</p>
             <div class="home-proof-grid">
-                <div><i class="bi bi-check2-circle"></i> Pembiasaan ibadah dan karakter</div>
-                <div><i class="bi bi-chat-heart"></i> Relasi dekat dengan wali murid</div>
-                <div><i class="bi bi-award"></i> Akademik, adab, dan prestasi</div>
+                @foreach(\App\Helpers\SiteText::items($siteSettings ?? null, 'focus_points') as $point)
+                <div><i class="bi {{ ['bi-check2-circle', 'bi-chat-heart', 'bi-award'][$loop->index % 3] }}"></i> {{ $point['title'] }}</div>
+                @endforeach
             </div>
         </div>
     </div>
@@ -159,8 +160,8 @@
     <div class="home-wrap">
         <div class="home-section-head">
             <div>
-                <div class="home-section-label">Keunggulan</div>
-                <h2>Program sekolah terasa hidup dari aktivitas hariannya.</h2>
+                <div class="home-section-label">{{ $text('features_label') }}</div>
+                <h2>{{ $text('features_title') }}</h2>
             </div>
         </div>
         <div class="home-feature-grid">
@@ -181,8 +182,8 @@
     <div class="home-wrap">
         <div class="home-section-head">
             <div>
-                <div class="home-section-label">Program</div>
-                <h2>Ruang belajar yang terlihat, bukan sekadar daftar.</h2>
+                <div class="home-section-label">{{ $text('programs_label') }}</div>
+                <h2>{{ $text('programs_title') }}</h2>
             </div>
             <a class="home-btn home-btn-gold" href="{{ route('programs.index') }}">Semua Program</a>
         </div>
@@ -212,8 +213,8 @@
     <div class="home-wrap">
         <div class="home-section-head">
             <div>
-                <div class="home-section-label">Kabar Demo</div>
-                <h2>Aktivitas terbaru tampil sebagai cerita.</h2>
+                <div class="home-section-label">{{ $text('news_label') }}</div>
+                <h2>{{ $text('news_title') }}</h2>
             </div>
             <a class="home-btn home-btn-glass" href="{{ route('posts.index') }}">Semua Berita</a>
         </div>
@@ -241,8 +242,8 @@
 <section class="home-metric-band">
     <div class="home-wrap home-metrics">
         <div class="home-metrics-title">
-            <div class="home-section-label">Data Yayasan</div>
-            <h2>Angka dibuat terasa bernilai.</h2>
+            <div class="home-section-label">{{ $text('statistics_label') }}</div>
+            <h2>{{ $text('statistics_title') }}</h2>
         </div>
         @forelse($statisticList->take(4) as $statistic)
             <div class="home-metric"><b>{{ $statistic->value }}</b><span>{{ $statistic->title }}</span></div>
@@ -259,8 +260,8 @@
 <section class="home-section home-voices">
     <div class="home-wrap home-voices-grid">
         <div>
-            <div class="home-section-label">Testimoni</div>
-            <h2>Kesan dari pengguna demo.</h2>
+            <div class="home-section-label">{{ $text('testimonials_label') }}</div>
+            <h2>{{ $text('testimonials_title') }}</h2>
         </div>
         <div class="home-voice-list">
             @foreach($testimonialList->take(2) as $testimonial)
@@ -308,9 +309,9 @@
                 </div>
             </div>
             <div>
-                <h4>Kontak Yayasan</h4>
+                <h4>{{ $text('footer_contact') }}</h4>
                 <p>
-                    {{ $siteSettings->address ?? 'Alamat yayasan belum diatur.' }}<br>
+                    {{ $siteSettings->address ?? 'Alamat belum diatur.' }}<br>
                     {{ $siteSettings->email ?? 'Email belum diatur.' }}<br>
                     {{ $siteSettings->phone ?? 'Telepon belum diatur.' }}
                 </p>
@@ -833,9 +834,10 @@ body {
     display: block;
     font-size: 2.6rem;
     line-height: 1;
+    font-variant-numeric: tabular-nums;
 }
 
-.home-metric span {
+.home-metric > span {
     display: block;
     margin-top: 12px;
     color: var(--home-muted);
@@ -1048,6 +1050,77 @@ body {
 
 @push('scripts')
 <script>
+// Angka statistik naik dari 0 saat bagiannya terlihat. Nilai asli sudah ada di HTML,
+// jadi tetap tampil tanpa JavaScript atau jika pengunjung mematikan animasi.
+document.addEventListener('DOMContentLoaded', () => {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    const durationMs = 1600;
+    const counters = new Map();
+
+    document.querySelectorAll('.home-metric b').forEach((element) => {
+        const original = element.textContent.trim();
+        // Hanya satu angka, boleh diapit teks: "480", "75+", "1.250", "98,5%", "Rp 2 M".
+        const match = original.match(/^(\D*)(\d+(?:[.,]\d+)*)(\D*)$/);
+        if (!match || /^0\d/.test(match[2])) {
+            return;
+        }
+
+        const [, prefix, number, suffix] = match;
+        const isGrouped = /^\d{1,3}([.,]\d{3})+$/.test(number);
+        const isDecimal = !isGrouped && /^\d+[.,]\d+$/.test(number);
+        if (!isGrouped && !isDecimal && !/^\d+$/.test(number)) {
+            return;
+        }
+
+        const separator = (number.match(/[.,]/) || [''])[0];
+        const decimals = isDecimal ? number.split(separator)[1].length : 0;
+        const target = Number(isDecimal ? number.replace(',', '.') : number.replace(/[.,]/g, ''));
+        const format = (value) => {
+            let text = value.toFixed(decimals);
+            if (isDecimal) {
+                text = text.replace('.', separator);
+            } else if (isGrouped) {
+                text = text.replace(/\B(?=(\d{3})+$)/g, separator);
+            }
+            return prefix + text + suffix;
+        };
+
+        // Pembaca layar selalu mendapat nilai asli, bukan angka yang sedang bergerak.
+        const label = document.createElement('span');
+        label.className = 'visually-hidden';
+        label.textContent = original;
+        const display = document.createElement('span');
+        display.setAttribute('aria-hidden', 'true');
+        display.textContent = format(0);
+        element.replaceChildren(label, display);
+
+        counters.set(element, (startTime) => {
+            const step = (now) => {
+                const progress = Math.min(Math.max((now - startTime) / durationMs, 0), 1);
+                if (progress === 1) {
+                    display.textContent = original;
+                    return;
+                }
+                display.textContent = format(target * (1 - Math.pow(1 - progress, 3)));
+                window.requestAnimationFrame(step);
+            };
+            window.requestAnimationFrame(step);
+        });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.filter((entry) => entry.isIntersecting).forEach((entry) => {
+            observer.unobserve(entry.target);
+            counters.get(entry.target)(performance.now());
+        });
+    }, { threshold: 0.6 });
+
+    counters.forEach((start, element) => observer.observe(element));
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     const heroSlides = {{ \Illuminate\Support\Js::from($heroSlides->values()) }};
     const hero = document.querySelector('[data-home-hero]');
