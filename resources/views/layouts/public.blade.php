@@ -1052,7 +1052,7 @@
     <footer class="footer">
         <div class="container">
             <div class="row">
-                <div class="col-lg-4 mb-4">
+                <div class="col-lg-7 mb-4">
                     <h5 class="mb-3">{{ $siteSettings->site_name ?? 'Web Demo Pendidikan' }}</h5>
                     <p class="mb-3">{{ $siteSettings->site_description ?? 'Website demo pendidikan yang siap disesuaikan untuk profil lembaga, berita, galeri, dan layanan informasi.' }}</p>
                     @if(isset($siteSettings))
@@ -1072,9 +1072,8 @@
                         </div>
                     @endif
                 </div>
-                
-                
-                <div class="col-lg-3 col-md-6 mb-4">
+
+                <div class="col-lg-5 mb-4">
                     <h6 class="mb-3">Kontak</h6>
                     @if(isset($siteSettings))
                         <ul class="list-unstyled">
@@ -1091,16 +1090,6 @@
                     @endif
                 </div>
                 
-                <div class="col-lg-3 mb-4">
-                    <h6 class="mb-3">Newsletter</h6>
-                    <p class="mb-3">Dapatkan informasi terbaru dari kami</p>
-                    <form class="d-flex">
-                        <input type="email" class="form-control me-2" placeholder="Email Anda">
-                        <button class="btn btn-primary" type="submit">
-                            <i class="bi bi-send"></i>
-                        </button>
-                    </form>
-                </div>
             </div>
             
             <hr class="my-4" style="border-color: rgba(255,255,255,0.2);">
