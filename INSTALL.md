@@ -223,5 +223,6 @@ chown -R www:www /path/folder-situs    # sesuaikan user web server
 | `Class "finfo" not found` | Aktifkan ekstensi PHP `fileinfo`. |
 | `composer install` gagal soal versi PHP | Pastikan PHP di terminal (`php -v`) dan PHP situs 8.1–8.3. |
 | Tampilan tanpa CSS atau link ke `http://` | Periksa `APP_URL` dan SSL. Di belakang proxy, periksa `TRUSTED_PROXIES` dan header `X-Forwarded-Proto`. |
+| `could not find driver` saat `php artisan migrate` | PHP di terminal tidak punya `pdo_mysql`. Pakai PHP milik situs, misalnya di OpenLiteSpeed: `/usr/local/lsws/lsphp82/bin/php artisan migrate --force`. |
 | Gambar atau logo tidak muncul | Jalankan `php artisan storage:link`. |
 | Pengunjung kena "Too Many Requests" padahal tidak spam | `TRUSTED_PROXIES` belum diatur, sehingga semua pengunjung terbaca dengan IP proxy yang sama. |
