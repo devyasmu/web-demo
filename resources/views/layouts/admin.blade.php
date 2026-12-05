@@ -55,6 +55,33 @@
             margin-right: 0.5rem;
             width: 20px;
         }
+        /* Kelompok menu buka-tutup */
+        .sidebar-group > summary {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            list-style: none;
+            user-select: none;
+            padding-right: .5rem;
+        }
+        .sidebar-group > summary::-webkit-details-marker { display: none; }
+        .sidebar-group > summary:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+        .sidebar-group-badge { margin-left: .5rem; }
+        .sidebar-group[open] .sidebar-group-badge { display: none; }
+        .sidebar .sidebar-group-arrow {
+            width: auto;
+            margin: 0 0 0 auto;
+            padding-left: .5rem;
+            font-size: .75rem;
+            transition: transform .2s ease;
+        }
+        .sidebar-group[open] .sidebar-group-arrow { transform: rotate(180deg); padding: 0 .5rem 0 0; }
+        .sidebar-submenu {
+            margin-left: 1.4rem;
+            padding-left: .4rem;
+            border-left: 1px solid rgba(255, 255, 255, .25);
+        }
+        .sidebar-submenu .nav-link { padding: .4rem .6rem; font-size: .93rem; }
         /* Layar kecil: sidebar melayang dari kiri, dibuka lewat tombol menu di header */
         .admin-sidebar-backdrop { display: none; }
         @media (max-width: 767.98px) {
@@ -152,189 +179,7 @@
                         @endif
                     </div>
                     
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
-                                <i class="bi bi-speedometer2"></i>
-                                Dashboard
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.guide') ? 'active' : '' }}" href="{{ route('admin.guide') }}">
-                                <i class="bi bi-journal-text"></i>
-                                Panduan
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.site-settings*') ? 'active' : '' }}" href="{{ route('admin.site-settings.index') }}">
-                                <i class="bi bi-gear"></i>
-                                Pengaturan Website
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.site-texts*') ? 'active' : '' }}" href="{{ route('admin.site-texts.index') }}">
-                                <i class="bi bi-fonts"></i>
-                                Teks Website
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.sliders*') ? 'active' : '' }}" href="{{ route('admin.sliders.index') }}">
-                                <i class="bi bi-images"></i>
-                                Slider
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.running-texts*') ? 'active' : '' }}" href="{{ route('admin.running-texts.index') }}">
-                                <i class="bi bi-text-paragraph"></i>
-                                Running Text
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.menus*') ? 'active' : '' }}" href="{{ route('admin.menus.index') }}">
-                                <i class="bi bi-list-ul"></i>
-                                Menu
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.quick-links*') ? 'active' : '' }}" href="{{ route('admin.quick-links.index') }}">
-                                <i class="bi bi-lightning-charge"></i>
-                                Akses Cepat
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.institution-contacts*') ? 'active' : '' }}" href="{{ route('admin.institution-contacts.index') }}">
-                                <i class="bi bi-whatsapp"></i>
-                                CP Lembaga
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.pages*') ? 'active' : '' }}" href="{{ route('admin.pages.index') }}">
-                                <i class="bi bi-file-text"></i>
-                                Halaman
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.categories*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">
-                                <i class="bi bi-tags"></i>
-                                Kategori
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.admin-posts*') ? 'active' : '' }}" href="{{ route('admin.admin-posts.index') }}">
-                                <i class="bi bi-newspaper"></i>
-                                Post/Artikel
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.galleries*') ? 'active' : '' }}" href="{{ route('admin.galleries.index') }}">
-                                <i class="bi bi-collection"></i>
-                                Galeri
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.admin-programs*') ? 'active' : '' }}" href="{{ route('admin.admin-programs.index') }}">
-                                <i class="bi bi-book"></i>
-                                Program
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.announcements*') ? 'active' : '' }}" href="{{ route('admin.announcements.index') }}">
-                                <i class="bi bi-megaphone"></i>
-                                Pengumuman
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.downloads*') ? 'active' : '' }}" href="{{ route('admin.downloads.index') }}">
-                                <i class="bi bi-download"></i>
-                                Download
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.testimonials*') ? 'active' : '' }}" href="{{ route('admin.testimonials.index') }}">
-                                <i class="bi bi-chat-quote"></i>
-                                Testimoni
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.statistics*') ? 'active' : '' }}" href="{{ route('admin.statistics.index') }}">
-                                <i class="bi bi-graph-up"></i>
-                                Statistik
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.features*') ? 'active' : '' }}" href="{{ route('admin.features.index') }}">
-                                <i class="bi bi-star"></i>
-                                Fitur
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.faqs*') ? 'active' : '' }}" href="{{ route('admin.faqs.index') }}">
-                                <i class="bi bi-question-circle"></i>
-                                FAQ
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.contacts*') ? 'active' : '' }}" href="{{ route('admin.contacts.index') }}">
-                                <i class="bi bi-envelope"></i>
-                                Kontak
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.comments*') ? 'active' : '' }}" href="{{ route('admin.comments.index') }}">
-                                <i class="bi bi-chat-dots"></i>
-                                Komentar
-                                @php
-                                    $pendingComments = \App\Models\Comment::where('is_approved', false)->count();
-                                @endphp
-                                @if($pendingComments > 0)
-                                    <span class="badge bg-warning ms-1">{{ $pendingComments }}</span>
-                                @endif
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.update*') ? 'active' : '' }}" href="{{ route('admin.update.index') }}">
-                                <i class="bi bi-cloud-download"></i>
-                                Pembaruan
-                            </a>
-                        </li>
-
-                        <li class="nav-item mt-3">
-                            <a class="nav-link" href="{{ route('home') }}" target="_blank">
-                                <i class="bi bi-eye"></i>
-                                Lihat Website
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('logout') }}" 
-                               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                <i class="bi bi-box-arrow-right"></i>
-                                Logout
-                            </a>
-                        </li>
-                    </ul>
+                    @include('admin.partials.sidebar-menu')
                 </div>
             </nav>
 
@@ -434,7 +279,7 @@
         document.querySelectorAll('[data-admin-sidebar-close]').forEach(function (btn) {
             btn.addEventListener('click', function () { setOpen(false); });
         });
-        sidebar.querySelectorAll('.nav-link').forEach(function (link) {
+        sidebar.querySelectorAll('a.nav-link').forEach(function (link) {
             link.addEventListener('click', function () { if (isMobile()) setOpen(false); });
         });
         document.addEventListener('keydown', function (e) {

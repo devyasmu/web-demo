@@ -193,7 +193,7 @@ Kiriman yang diblokir dicatat di `storage/logs/laravel.log` dengan pesan `Commen
 
 ### Lewat panel admin
 
-Masuk admin, buka menu **Pembaruan**, lalu klik **Perbarui Sekarang**. Aplikasi mengunduh branch `main` dari GitHub, mengganti file yang berubah, lalu menjalankan migrasi database. Tidak perlu SSH, git, atau composer.
+Masuk admin, buka menu **Bantuan & Sistem → Pembaruan**, lalu klik **Perbarui Sekarang**. Aplikasi mengunduh branch `main` dari GitHub, mengganti file yang berubah, lalu menjalankan migrasi database. Tidak perlu SSH, git, atau composer.
 
 - Situs yang belum punya menu **Pembaruan** harus diperbarui manual satu kali dulu.
 - Semua folder situs harus bisa ditulis oleh user web server (`chown -R www:www /path/folder-situs`) dan ekstensi PHP `zip` harus aktif.

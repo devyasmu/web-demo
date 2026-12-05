@@ -141,10 +141,18 @@
         </x-admin.guide-section>
 
         <x-admin.guide-section id="dasar" title="Cara kerja umum" icon="bi bi-ui-checks">
+            <p>Menu di sidebar kiri dikelompokkan. Klik nama kelompok untuk membuka atau menutup isinya:</p>
+            <ul>
+                <li><strong>Tampilan</strong>: Pengaturan Website, Teks Website, Slider, Running Text, Menu, Akses Cepat.</li>
+                <li><strong>Konten</strong>: Post/Artikel, Kategori, Pengumuman, Galeri, Download, Halaman.</li>
+                <li><strong>Profil Lembaga</strong>: Program, Fitur, Statistik, Testimoni, FAQ, CP Lembaga.</li>
+                <li><strong>Pesan Masuk</strong>: Kontak, Komentar. Angka kuning berarti ada yang belum dibaca atau disetujui.</li>
+                <li><strong>Bantuan &amp; Sistem</strong>: Panduan, Pembaruan.</li>
+            </ul>
             <p>Hampir semua menu bekerja dengan pola yang sama:</p>
             <table class="table table-bordered">
                 <tbody>
-                    <tr><th style="width:28%">Daftar data</th><td>Klik nama menu di sidebar kiri. Muncul tabel berisi semua data.</td></tr>
+                    <tr><th style="width:28%">Daftar data</th><td>Buka kelompoknya di sidebar kiri, lalu klik nama menu. Muncul tabel berisi semua data.</td></tr>
                     <tr><th>Tambah</th><td>Tombol <span class="badge bg-primary"><i class="bi bi-plus"></i> Tambah …</span> di kanan atas daftar. Isi form, lalu klik <strong>Simpan</strong>.</td></tr>
                     <tr><th>Edit</th><td>Ikon pensil <i class="bi bi-pencil"></i> pada baris data.</td></tr>
                     <tr><th>Hapus</th><td>Ikon tempat sampah <i class="bi bi-trash"></i>. Data yang dihapus <strong>tidak bisa dikembalikan</strong>.</td></tr>
