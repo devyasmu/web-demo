@@ -18,7 +18,7 @@ class AnnouncementController extends Controller
         $siteSettings = SiteSetting::current();
         $menus = Menu::active()->ordered()->get();
         $runningTexts = RunningText::active()->ordered()->get();        
-        $query = Announcement::active()->current();
+        $query = Announcement::active()->current()->linkable();
         
         // Search functionality
         if ($request->has('search') && $request->search) {
@@ -45,10 +45,13 @@ class AnnouncementController extends Controller
     {
         $siteSettings = SiteSetting::current();
         $menus = Menu::active()->ordered()->get();
-        $runningTexts = RunningText::active()->ordered()->get();        $announcement = Announcement::active()->where('slug', $slug)->firstOrFail();
+        $runningTexts = RunningText::active()->ordered()->get();
+        $announcement = Announcement::active()->where('slug', $slug)->firstOrFail();
         
         // Get related announcements
         $relatedAnnouncements = Announcement::active()
+            ->current()
+            ->linkable()
             ->where('id', '!=', $announcement->id)
             ->latest()
             ->limit(4)

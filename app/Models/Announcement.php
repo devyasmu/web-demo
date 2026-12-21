@@ -40,6 +40,22 @@ class Announcement extends Model
         });
     }
 
+    /**
+     * Hanya yang punya slug. Data lama bisa tanpa slug, sehingga tidak punya halaman detail.
+     */
+    public function scopeLinkable($query)
+    {
+        return $query->whereNotNull('slug')->where('slug', '!=', '');
+    }
+
+    /**
+     * Tanggal yang ditampilkan ke pengunjung (tabel ini tidak punya kolom published_at).
+     */
+    public function getPublishedAtAttribute()
+    {
+        return $this->start_date ?? $this->created_at;
+    }
+
     public function scopePriority($query, $priority)
     {
         return $query->where('priority', $priority);

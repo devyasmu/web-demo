@@ -221,5 +221,5 @@
     content: ">";
     color: var(--primary-color);
 }
-
+</style>
 @endsection
