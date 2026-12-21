@@ -106,6 +106,7 @@
                     </a>
                 </div>
             </div>
+            @if($programCount + $postCount + $testimonialCount > 0)
             <aside class="home-live-card">
                 <div class="home-live-head">
                     <div>
@@ -115,12 +116,12 @@
                     <span class="home-live-dot"></span>
                 </div>
                 <div class="home-live-grid">
-                    <div><b>{{ $programCount }}</b><span>Program</span></div>
-                    <div><b>{{ $postCount }}</b><span>Berita</span></div>
-                    <div><b>{{ $testimonialCount }}</b><span>Testimoni</span></div>
-                    <div><b>{{ $serviceCount }}</b><span>Akses</span></div>
+                    @foreach(array_filter(['Program' => $programCount, 'Berita' => $postCount, 'Testimoni' => $testimonialCount, 'Akses' => $serviceCount]) as $label => $count)
+                    <div><b>{{ $count }}</b><span>{{ $label }}</span></div>
+                    @endforeach
                 </div>
             </aside>
+            @endif
         </div>
     </div>
 </section>
@@ -192,7 +193,7 @@
             <article class="home-program-card">
                 <a href="{{ \App\Helpers\RouteHelper::safeRouteWithMessage('programs.show', $program->slug ?? '', 'Detail program tidak tersedia') }}">
                     @if($program->featured_image)
-                        <img src="{{ asset('storage/' . $program->featured_image) }}" alt="{{ $program->title }}">
+                        <img src="{{ asset('storage/' . $program->featured_image) }}" alt="{{ $program->title }}" onerror="this.remove()">
                     @else
                         <span><i class="bi bi-journal-richtext"></i></span>
                     @endif
@@ -223,7 +224,7 @@
             <article>
                 <a href="{{ \App\Helpers\RouteHelper::safeRouteWithMessage('posts.show', $post->slug ?? '', 'Detail artikel tidak tersedia') }}">
                     @if($post->featured_image)
-                        <img src="{{ asset('storage/' . $post->featured_image) }}" alt="{{ $post->title }}">
+                        <img src="{{ asset('storage/' . $post->featured_image) }}" alt="{{ $post->title }}" onerror="this.remove()">
                     @else
                         <span><i class="bi bi-newspaper"></i></span>
                     @endif
@@ -239,22 +240,19 @@
 </section>
 @endif
 
+@if($statisticList->count() > 0)
 <section class="home-metric-band">
     <div class="home-wrap home-metrics">
         <div class="home-metrics-title">
             <div class="home-section-label">{{ $text('statistics_label') }}</div>
             <h2>{{ $text('statistics_title') }}</h2>
         </div>
-        @forelse($statisticList->take(4) as $statistic)
+        @foreach($statisticList->take(4) as $statistic)
             <div class="home-metric"><b>{{ $statistic->value }}</b><span>{{ $statistic->title }}</span></div>
-        @empty
-            <div class="home-metric"><b>{{ $programCount }}</b><span>Program unggulan</span></div>
-            <div class="home-metric"><b>{{ $testimonialCount }}</b><span>Testimoni keluarga</span></div>
-            <div class="home-metric"><b>{{ $serviceCount }}</b><span>Akses cepat</span></div>
-            <div class="home-metric"><b>24</b><span>Layanan informasi</span></div>
-        @endforelse
+        @endforeach
     </div>
 </section>
+@endif
 
 @if($testimonialList->count() > 0)
 <section class="home-section home-voices">
@@ -1033,6 +1031,10 @@ body {
 
     .home-section-head {
         display: block;
+    }
+
+    .home-section-head .home-btn {
+        margin-top: 18px;
     }
 }
 

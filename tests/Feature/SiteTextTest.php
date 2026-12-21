@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Helpers\SiteText;
 use App\Models\SiteSetting;
+use App\Models\Statistic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -53,6 +54,9 @@ class SiteTextTest extends TestCase
             ->assertSee('Misi dua')->assertSee('Kejujuran')->assertDontSee('Membina akhlak mulia');
         $this->get('/tentang-kami')->assertSee('Visi <b>baru</b>')->assertSee('Misi dua');
         $this->get('/posts')->assertSee('Pembuka baru');
+        // Bagian statistik hanya tampil jika ada datanya.
+        $this->get('/')->assertDontSee('Prestasi kami');
+        Statistic::create(['title' => 'Siswa', 'value' => '120', 'is_active' => true]);
         $this->get('/')->assertSee('Prestasi kami')->assertDontSee('Sekilas dalam angka.');
 
         $this->put('/admin/site-texts', ['texts' => ['posts_intro' => str_repeat('x', 151)]])->assertSessionHasErrors('texts.posts_intro');

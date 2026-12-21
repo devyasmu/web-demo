@@ -87,15 +87,6 @@ Route::get('/galeri', [GalleryController::class, 'index'])->name('galeri.index')
 Route::get('/download', [DownloadController::class, 'index'])->name('download.index');
 Route::get('/kontak', [ContactController::class, 'index'])->name('kontak.index');
 
-// Custom static pages (file fisik)
-Route::get('/contoh-halaman', function() {
-    return response()->file(public_path('contoh-halaman.html'));
-})->name('static.contoh');
-
-Route::get('/sejarah-yayasan', function() {
-    return response()->file(public_path('sejarah-yayasan.html'));
-})->name('static.sejarah');
-
 // Custom Auth Routes (hanya login dan logout) - URL tersembunyi untuk keamanan
 // URL login diubah untuk mencegah brute force dan scanning
 Route::get('/masuk-admin', [App\Http\Controllers\Auth\LoginController::class, 'showLoginForm'])->name('login');
