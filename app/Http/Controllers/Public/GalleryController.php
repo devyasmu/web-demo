@@ -15,7 +15,7 @@ class GalleryController extends Controller
      */
     public function index(Request $request)
     {
-        $siteSettings = SiteSetting::first();
+        $siteSettings = SiteSetting::current();
         $menus = Menu::active()->ordered()->get();
         $runningTexts = RunningText::active()->ordered()->get();
         
@@ -39,7 +39,7 @@ class GalleryController extends Controller
      */
     public function show($slug)
     {
-        $siteSettings = SiteSetting::first();
+        $siteSettings = SiteSetting::current();
         $menus = Menu::active()->ordered()->get();
         $runningTexts = RunningText::active()->ordered()->get();
         $gallery = Gallery::active()->where('slug', $slug)->firstOrFail();

@@ -7,7 +7,7 @@
 
     <!-- Favicon -->
     @php
-        $siteSettings = \App\Models\SiteSetting::first();
+        $siteSettings = \App\Models\SiteSetting::current();
         $siteName = $siteSettings->site_name ?? config('app.name', 'Web Demo Pendidikan');
     @endphp
     <title>@yield('title', 'Admin Panel') - {{ $siteName }}</title>
@@ -162,7 +162,7 @@
                     </button>
                     <div class="text-center mb-4">
                         @php
-                            $siteSettings = \App\Models\SiteSetting::first();
+                            $siteSettings = \App\Models\SiteSetting::current();
                         @endphp
                         @if($siteSettings && $siteSettings->logo)
                             <div class="mb-3">
@@ -193,7 +193,7 @@
                             <i class="bi bi-list fs-5"></i>
                         </button>
                         @php
-                            $siteSettings = \App\Models\SiteSetting::first();
+                            $siteSettings = \App\Models\SiteSetting::current();
                         @endphp
                         @if($siteSettings && $siteSettings->logo)
                             <img src="{{ asset('storage/' . $siteSettings->logo) }}" alt="{{ $siteSettings->site_name }}" 

@@ -11,7 +11,7 @@ class SiteTextController extends Controller
 {
     public function index()
     {
-        return view('admin.site-texts', ['siteSetting' => SiteSetting::first()]);
+        return view('admin.site-texts', ['siteSetting' => SiteSetting::current()]);
     }
 
     public function update(Request $request)
@@ -32,7 +32,7 @@ class SiteTextController extends Controller
 
         // Yang kosong atau sama dengan bawaan tidak disimpan, sehingga kembali ke teks bawaan.
         $texts = array_filter($texts, fn ($value, $key) => filled($value) && $value !== $fields[$key][1], ARRAY_FILTER_USE_BOTH);
-        SiteSetting::firstOrFail()->update(['texts' => $texts ?: null]);
+        SiteSetting::current()->update(['texts' => $texts ?: null]);
 
         return redirect()->route('admin.site-texts.index')->with('success', 'Teks website berhasil disimpan.');
     }

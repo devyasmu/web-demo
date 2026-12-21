@@ -14,7 +14,7 @@ class ContactController extends Controller
      */
     public function index()
     {
-        $siteSettings = SiteSetting::first();
+        $siteSettings = SiteSetting::current();
         return view('contact.index', compact('siteSettings'));
     }
 
@@ -35,7 +35,7 @@ class ContactController extends Controller
 
         // Send email notification to admin (optional)
         try {
-            $siteSettings = SiteSetting::first();
+            $siteSettings = SiteSetting::current();
             if ($siteSettings && $siteSettings->email) {
                 Mail::send('emails.contact-notification', ['contact' => $contact], function ($message) use ($siteSettings, $contact) {
                     $message->to($siteSettings->email)

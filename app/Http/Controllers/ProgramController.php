@@ -19,7 +19,7 @@ class ProgramController extends Controller
         $featured_programs = Program::active()->featured()->ordered()->limit(3)->get();
         
         // Load data for layout
-        $siteSettings = SiteSetting::first();
+        $siteSettings = SiteSetting::current();
         $menus = Menu::where('is_active', true)->orderBy('order')->get();
         $runningTexts = RunningText::where('is_active', true)->orderBy('order')->get();
         
@@ -41,7 +41,7 @@ class ProgramController extends Controller
             ->get();
         
         // Load data for layout
-        $siteSettings = SiteSetting::first();
+        $siteSettings = SiteSetting::current();
         $menus = Menu::where('is_active', true)->orderBy('order')->get();
         $runningTexts = RunningText::where('is_active', true)->orderBy('order')->get();
         

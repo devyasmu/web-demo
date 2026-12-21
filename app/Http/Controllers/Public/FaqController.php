@@ -15,7 +15,7 @@ class FaqController extends Controller
      */
     public function index(Request $request)
     {
-        $siteSettings = SiteSetting::first();
+        $siteSettings = SiteSetting::current();
         $menus = Menu::active()->ordered()->get();
         $runningTexts = RunningText::active()->ordered()->get();        
         $query = Faq::active();

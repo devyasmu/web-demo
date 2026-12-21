@@ -23,7 +23,7 @@ class HomeController extends Controller
     public function index()
     {
         try {
-            $siteSettings = SiteSetting::first();
+            $siteSettings = SiteSetting::current();
             $sliders = Slider::active()->ordered()->limit(Slider::MAX_ITEMS)->get();
             $runningTexts = RunningText::active()->ordered()->get();
             $menus = Menu::active()->ordered()->get();

@@ -19,7 +19,7 @@ class ContactController extends Controller
      */
     public function index()
     {
-        $siteSettings = SiteSetting::first();
+        $siteSettings = SiteSetting::current();
         $menus = Menu::active()->ordered()->get();
         $runningTexts = RunningText::active()->ordered()->get();        
         return view('public.contacts.index', compact('siteSettings', "menus", "runningTexts"));

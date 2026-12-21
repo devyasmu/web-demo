@@ -82,4 +82,14 @@ class SiteSetting extends Model
     protected $casts = [
         'texts' => 'array',
     ];
+
+    /**
+     * Pengaturan situs yang berlaku. Dibuat otomatis jika tabel masih kosong
+     * (instalasi baru yang belum di-seed), sehingga tidak pernah null.
+     */
+    public static function current(): self
+    {
+        // refresh() memuat nilai bawaan kolom (warna, transparansi) dari database.
+        return static::first() ?? static::create(['site_name' => config('app.name')])->refresh();
+    }
 }

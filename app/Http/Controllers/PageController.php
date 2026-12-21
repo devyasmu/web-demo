@@ -16,7 +16,7 @@ class PageController extends Controller
     public function show($slug)
     {
         $page = Page::active()->where('slug', $slug)->firstOrFail();
-        $siteSettings = SiteSetting::first();
+        $siteSettings = SiteSetting::current();
         $menus = Menu::active()->ordered()->get();
         $runningTexts = RunningText::active()->ordered()->get();
         
@@ -28,7 +28,7 @@ class PageController extends Controller
      */
     public function about()
     {
-        $siteSettings = SiteSetting::first();
+        $siteSettings = SiteSetting::current();
         $menus = Menu::active()->ordered()->get();
         $runningTexts = RunningText::active()->ordered()->get();
         
@@ -40,7 +40,7 @@ class PageController extends Controller
      */
     public function visionMission()
     {
-        $siteSettings = SiteSetting::first();
+        $siteSettings = SiteSetting::current();
         $menus = Menu::active()->ordered()->get();
         $runningTexts = RunningText::active()->ordered()->get();
         

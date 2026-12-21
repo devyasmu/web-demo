@@ -11,7 +11,7 @@ class ThemeHelper
      */
     public static function generateDynamicCSS()
     {
-        $settings = SiteSetting::first();
+        $settings = SiteSetting::current();
         
         if (!$settings) {
             return '';
@@ -229,7 +229,7 @@ class ThemeHelper
      */
     public static function generateAdminCSS()
     {
-        $settings = SiteSetting::first();
+        $settings = SiteSetting::current();
         
         if (!$settings) {
             return '';

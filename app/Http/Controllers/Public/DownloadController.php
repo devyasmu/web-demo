@@ -17,7 +17,7 @@ class DownloadController extends Controller
      */
     public function index(Request $request)
     {
-        $siteSettings = SiteSetting::first();
+        $siteSettings = SiteSetting::current();
         $menus = Menu::active()->ordered()->get();
         $runningTexts = RunningText::active()->ordered()->get();        
         $query = Download::where('is_active', true);

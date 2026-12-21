@@ -18,7 +18,7 @@ class SiteSettingController extends Controller
      */
     public function index()
     {
-        $siteSetting = SiteSetting::first();
+        $siteSetting = SiteSetting::current();
         return view('admin.site-settings.index', compact('siteSetting'));
     }
 
@@ -135,7 +135,7 @@ class SiteSettingController extends Controller
      */
     public function resetTheme()
     {
-        $siteSetting = SiteSetting::first();
+        $siteSetting = SiteSetting::current();
         
         $defaultColors = [
             'primary_color' => '#007bff',

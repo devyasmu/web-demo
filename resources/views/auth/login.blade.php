@@ -7,7 +7,7 @@
 
     <!-- Favicon -->
     @php
-        $siteSettings = \App\Models\SiteSetting::first();
+        $siteSettings = \App\Models\SiteSetting::current();
         $siteName = $siteSettings->site_name ?? config('app.name', 'Web Demo Pendidikan');
     @endphp
     <title>Login Admin - {{ $siteName }}</title>
