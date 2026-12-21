@@ -202,6 +202,18 @@ Masuk admin, buka menu **Bantuan & Sistem → Pembaruan**, lalu klik **Perbarui 
 - File lama dari pembaruan terakhir disimpan di `storage/app/updates/backup/`. Database tidak dicadangkan.
 - Matikan fitur ini dengan `UPDATE_ENABLED=false`. Ganti sumbernya dengan `UPDATE_REPO` dan `UPDATE_BRANCH` (repo harus publik).
 
+Menu **Pembaruan** menampilkan angka kuning jika ada versi baru. GitHub dicek paling sering sekali per jam.
+
+### Otomatis lewat cron
+
+`site:update` melakukan hal yang sama dengan tombol **Perbarui Sekarang**, dan tidak mengubah apa pun jika sudah versi terbaru. Jalankan sebagai pemilik folder situs, bukan root. Contoh setiap hari pukul 02.00 (sesuaikan path PHP dan folder):
+
+```bash
+0 2 * * * sudo -u www /usr/local/lsws/lsphp82/bin/php /path/folder-situs/artisan site:update
+```
+
+Situs otomatis langsung memasang apa pun yang di-push ke branch-nya. Agar perubahan bisa diuji dulu di satu situs, isi `UPDATE_BRANCH=stable` di `.env` situs otomatis, lalu majukan branch itu setelah pengujian: `git push origin main:stable`.
+
 ### Manual lewat SSH
 
 `git reset --hard` membuang perubahan kode yang dibuat langsung di server. Perintah ini dipakai karena `git pull` akan gagal di situs yang pernah diperbarui lewat panel admin.

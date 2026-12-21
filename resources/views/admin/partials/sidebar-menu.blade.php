@@ -7,6 +7,7 @@
     $badges = [
         'admin.contacts.index' => \App\Models\Contact::unread()->count(),
         'admin.comments.index' => \App\Models\Comment::where('is_approved', false)->count(),
+        'admin.update.index' => app(\App\Services\UpdateService::class)->pendingCount(),
     ];
 
     $menuGroups = [

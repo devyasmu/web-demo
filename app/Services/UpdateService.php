@@ -25,6 +25,8 @@ class UpdateService
 {
     private const CACHE_KEY = 'update.commits';
 
+    private const BADGE_CACHE_KEY = 'update.badge';
+
     private string $basePath;
 
     private string $workPath;
@@ -68,17 +70,17 @@ class UpdateService
      *
      * @return array<int, array{sha: string, title: string, date: string}>
      */
-    public function latestCommits(bool $fresh = false): array
+    public function latestCommits(bool $fresh = false, int $timeout = 15): array
     {
         if ($fresh) {
             Cache::forget(self::CACHE_KEY);
         }
 
-        return Cache::remember(self::CACHE_KEY, now()->addMinutes(10), function () {
+        return Cache::remember(self::CACHE_KEY, now()->addMinutes(10), function () use ($timeout) {
             $url = sprintf('https://github.com/%s/commits/%s.atom', config('update.repo'), config('update.branch'));
 
             try {
-                $body = Http::timeout(15)->get($url)->throw()->body();
+                $body = Http::timeout($timeout)->get($url)->throw()->body();
             } catch (Throwable $e) {
                 Log::warning('Update check failed', ['error' => $e->getMessage()]);
                 throw new RuntimeException('Tidak bisa menghubungi GitHub. Coba lagi beberapa menit lagi.');
@@ -100,8 +102,37 @@ class UpdateService
                 throw new RuntimeException('Jawaban dari GitHub tidak dikenali. Hubungi pengelola teknis.');
             }
 
+            Cache::put(self::BADGE_CACHE_KEY, $commits, now()->addHour());
+
             return $commits;
         });
+    }
+
+    /**
+     * Jumlah versi baru yang belum terpasang, untuk badge di sidebar admin.
+     *
+     * Dipanggil di setiap halaman admin, jadi GitHub dicek paling sering sekali
+     * per jam dengan batas waktu pendek, dan kegagalannya ikut di-cache.
+     */
+    public function pendingCount(): int
+    {
+        if (! config('update.enabled')) {
+            return 0;
+        }
+
+        $commits = Cache::get(self::BADGE_CACHE_KEY);
+        if ($commits === null) {
+            try {
+                $commits = $this->latestCommits(true, 3);
+            } catch (RuntimeException) {
+                $commits = [];
+                Cache::put(self::BADGE_CACHE_KEY, $commits, now()->addHour());
+            }
+        }
+
+        $position = array_search($this->currentVersion(), array_column($commits, 'sha'), true);
+
+        return $position === false ? count($commits) : $position;
     }
 
     /**

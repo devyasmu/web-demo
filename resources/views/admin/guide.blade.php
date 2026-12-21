@@ -446,7 +446,7 @@
             :admin="route('admin.update.index')">
             <p>Memasang perbaikan dan fitur terbaru tanpa perlu masuk ke server.</p>
             <ol>
-                <li>Buka menu <strong>Pembaruan</strong>. Halaman ini otomatis mengecek versi terbaru.</li>
+                <li>Angka kuning di menu <strong>Pembaruan</strong> berarti ada versi baru. Buka menunya untuk melihat perubahannya.</li>
                 <li>Jika ada versi baru, klik <strong>Perbarui Sekarang</strong> dan tunggu sampai muncul pesan berhasil.</li>
                 <li>Buka website dan pastikan tampilannya normal.</li>
             </ol>

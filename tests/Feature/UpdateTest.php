@@ -156,6 +156,51 @@ class UpdateTest extends TestCase
             ->assertOk()->assertSee('Tidak bisa menghubungi GitHub')->assertDontSee('Perbarui Sekarang');
     }
 
+    public function test_sidebar_badge_shows_pending_updates_until_installed(): void
+    {
+        $service = $this->service();
+        $this->app->instance(UpdateService::class, $service);
+
+        $this->assertSame(1, $service->pendingCount());
+        $this->actingAs(User::factory()->create())->get('/admin/panduan')->assertOk()
+            ->assertSeeInOrder(['Pembaruan', 'badge bg-warning text-dark ms-1">1<'], false);
+
+        $service->update();
+        $this->assertSame(0, $service->pendingCount());
+
+        config(['update.enabled' => false]);
+        $this->writeFile('.git/refs/heads/main', self::OLD);
+        $this->assertSame(0, $service->pendingCount());
+    }
+
+    public function test_badge_does_not_retry_github_on_every_page(): void
+    {
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake(['*' => Http::response('', 500)]);
+        $service = new UpdateService($this->site);
+
+        $this->assertSame(0, $service->pendingCount());
+        $this->assertSame(0, $service->pendingCount());
+        Http::assertSentCount(1);
+    }
+
+    public function test_command_installs_update_once(): void
+    {
+        $this->app->instance(UpdateService::class, $this->service());
+
+        $this->artisan('site:update')->expectsOutputToContain('berhasil diperbarui')->assertSuccessful();
+        $this->assertSame('<?php // baru', $this->readFile('public/index.php'));
+        $this->artisan('site:update')->expectsOutputToContain('sudah versi terbaru')->assertSuccessful();
+    }
+
+    public function test_command_reports_failure(): void
+    {
+        $this->app->instance(UpdateService::class, $this->service(failing: true));
+
+        $this->artisan('site:update')->expectsOutputToContain('sudah dikembalikan')->assertFailed();
+        $this->assertSame('<?php // lama', $this->readFile('public/index.php'));
+    }
+
     private function assertUpdateFails(UpdateService $service, string $message): void
     {
         try {
