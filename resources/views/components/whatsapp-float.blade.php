@@ -11,7 +11,7 @@
                 'name' => $contact->name,
                 'detail' => implode(' - ', array_filter([$contact->contact_person, $contact->description])),
                 'icon' => $contact->icon ?: 'bi bi-whatsapp',
-                'url' => \App\Helpers\ContactHelper::whatsappUrl($contact->phone, "Halo {$contact->name}, saya ingin bertanya tentang {$settings->site_name}."),
+                'url' => \App\Helpers\ContactHelper::whatsappUrl($contact->phone, $contact->whatsappMessage()),
             ])
             ->filter(fn ($contact) => $contact->url)->values()
         : collect();

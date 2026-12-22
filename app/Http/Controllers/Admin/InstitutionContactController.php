@@ -66,6 +66,7 @@ class InstitutionContactController extends Controller
             'contact_person' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:30',
             'description' => 'nullable|string|max:255',
+            'whatsapp_message' => 'nullable|string|max:500',
             'icon' => 'nullable|string|max:255',
             'sort_order' => 'nullable|integer|min:0',
             'is_active' => 'boolean',

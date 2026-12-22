@@ -76,6 +76,19 @@
 </div>
 
 <div class="mb-3">
+    <label for="whatsapp_message" class="form-label">Pesan Pembuka WhatsApp</label>
+    <textarea class="form-control @error('whatsapp_message') is-invalid @enderror" id="whatsapp_message" name="whatsapp_message"
+              rows="2" maxlength="500" placeholder="Kosongkan untuk pesan otomatis">{{ old('whatsapp_message', $institutionContact->whatsapp_message ?? '') }}</textarea>
+    <small class="form-text text-muted">
+        Teks yang sudah terisi saat pengunjung membuka WhatsApp; pengunjung masih bisa mengubahnya.
+        Jika kosong: <em>Halo [Nama CP], saya ingin bertanya tentang [Nama Lembaga].</em>
+    </small>
+    @error('whatsapp_message')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+</div>
+
+<div class="mb-3">
     <div class="form-check">
         <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
                value="1" {{ old('is_active', $institutionContact->is_active ?? true) ? 'checked' : '' }}>
