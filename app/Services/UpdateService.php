@@ -27,6 +27,9 @@ class UpdateService
 
     private const BADGE_CACHE_KEY = 'update.badge';
 
+    /** Seberapa sering GitHub dicek untuk badge (menit). */
+    private const BADGE_MINUTES = 10;
+
     private string $basePath;
 
     private string $workPath;
@@ -102,7 +105,7 @@ class UpdateService
                 throw new RuntimeException('Jawaban dari GitHub tidak dikenali. Hubungi pengelola teknis.');
             }
 
-            Cache::put(self::BADGE_CACHE_KEY, $commits, now()->addHour());
+            Cache::put(self::BADGE_CACHE_KEY, $commits, now()->addMinutes(self::BADGE_MINUTES));
 
             return $commits;
         });
@@ -111,10 +114,12 @@ class UpdateService
     /**
      * Jumlah versi baru yang belum terpasang, untuk badge di sidebar admin.
      *
-     * Dipanggil di setiap halaman admin, jadi GitHub dicek paling sering sekali
-     * per jam dengan batas waktu pendek, dan kegagalannya ikut di-cache.
+     * GitHub dicek paling sering sekali per 10 menit dengan batas waktu pendek,
+     * dan kegagalannya ikut di-cache. Dengan $cachedOnly, GitHub tidak dihubungi
+     * sama sekali (dipakai saat merender halaman agar tidak tertahan); badge
+     * lalu diperbarui browser lewat route admin.update.status.
      */
-    public function pendingCount(): int
+    public function pendingCount(bool $cachedOnly = false): int
     {
         if (! config('update.enabled')) {
             return 0;
@@ -122,11 +127,14 @@ class UpdateService
 
         $commits = Cache::get(self::BADGE_CACHE_KEY);
         if ($commits === null) {
+            if ($cachedOnly) {
+                return 0;
+            }
             try {
                 $commits = $this->latestCommits(true, 3);
             } catch (RuntimeException) {
                 $commits = [];
-                Cache::put(self::BADGE_CACHE_KEY, $commits, now()->addHour());
+                Cache::put(self::BADGE_CACHE_KEY, $commits, now()->addMinutes(self::BADGE_MINUTES));
             }
         }
 

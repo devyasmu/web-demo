@@ -7,7 +7,8 @@
     $badges = [
         'admin.contacts.index' => \App\Models\Contact::unread()->count(),
         'admin.comments.index' => \App\Models\Comment::where('is_approved', false)->count(),
-        'admin.update.index' => app(\App\Services\UpdateService::class)->pendingCount(),
+        // Hanya dari cache agar halaman tidak menunggu GitHub; skrip di bawah memperbaruinya.
+        'admin.update.index' => app(\App\Services\UpdateService::class)->pendingCount(true),
     ];
 
     $menuGroups = [
@@ -60,13 +61,17 @@
         @php
             $isOpen = request()->routeIs(array_column($items, 3));
             $groupBadge = array_sum(array_intersect_key($badges, array_flip(array_column($items, 2))));
+            $hasUpdateItem = in_array('admin.update.index', array_column($items, 2), true);
         @endphp
         <li class="nav-item">
             <details class="sidebar-group" name="admin-menu" @if($isOpen) open @endif>
                 <summary class="nav-link">
                     <i class="{{ $groupIcon }}"></i>
                     <span>{{ $groupLabel }}</span>
-                    @if($groupBadge > 0)
+                    @if($hasUpdateItem)
+                        <span class="badge bg-warning text-dark sidebar-group-badge {{ $groupBadge > 0 ? '' : 'd-none' }}"
+                              data-update-group-badge data-base="{{ $groupBadge - $badges['admin.update.index'] }}">{{ $groupBadge }}</span>
+                    @elseif($groupBadge > 0)
                         <span class="badge bg-warning text-dark sidebar-group-badge">{{ $groupBadge }}</span>
                     @endif
                     <i class="bi bi-chevron-down sidebar-group-arrow" aria-hidden="true"></i>
@@ -78,7 +83,9 @@
                             <a class="nav-link {{ $isActive ? 'active' : '' }}" href="{{ route($routeName) }}" @if($isActive) aria-current="page" @endif>
                                 <i class="{{ $icon }}"></i>
                                 {{ $label }}
-                                @if(($badges[$routeName] ?? 0) > 0)
+                                @if($routeName === 'admin.update.index')
+                                    <span class="badge bg-warning text-dark ms-1 {{ $badges[$routeName] > 0 ? '' : 'd-none' }}" data-update-badge>{{ $badges[$routeName] }}</span>
+                                @elseif(($badges[$routeName] ?? 0) > 0)
                                     <span class="badge bg-warning text-dark ms-1">{{ $badges[$routeName] }}</span>
                                 @endif
                             </a>
@@ -104,3 +111,40 @@
         </a>
     </li>
 </ul>
+
+@if(config('update.enabled'))
+<script>
+// Badge Pembaruan muncul sendiri tanpa membuka menu Pembaruan:
+// dicek saat halaman dibuka, tiap 10 menit, dan saat tab admin kembali dilihat.
+(function () {
+    var url = @json(route('admin.update.status'));
+    var interval = 10 * 60 * 1000;
+    var last = 0;
+
+    function show(el, count) {
+        el.textContent = count;
+        el.classList.toggle('d-none', count < 1);
+    }
+
+    function refresh() {
+        last = Date.now();
+        fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+                if (!data || typeof data.pending !== 'number') return;
+                document.querySelectorAll('[data-update-badge]').forEach(function (el) { show(el, data.pending); });
+                document.querySelectorAll('[data-update-group-badge]').forEach(function (el) {
+                    show(el, (parseInt(el.dataset.base, 10) || 0) + data.pending);
+                });
+            })
+            .catch(function () {});
+    }
+
+    refresh();
+    setInterval(function () { if (!document.hidden) refresh(); }, interval);
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && Date.now() - last > interval) refresh();
+    });
+})();
+</script>
+@endif

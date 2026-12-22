@@ -163,7 +163,7 @@ class UpdateTest extends TestCase
 
         $this->assertSame(1, $service->pendingCount());
         $this->actingAs(User::factory()->create())->get('/admin/panduan')->assertOk()
-            ->assertSeeInOrder(['Pembaruan', 'badge bg-warning text-dark ms-1">1<'], false);
+            ->assertSeeInOrder(['Pembaruan', 'data-update-badge>1<'], false);
 
         $service->update();
         $this->assertSame(0, $service->pendingCount());
@@ -171,6 +171,26 @@ class UpdateTest extends TestCase
         config(['update.enabled' => false]);
         $this->writeFile('.git/refs/heads/main', self::OLD);
         $this->assertSame(0, $service->pendingCount());
+    }
+
+    public function test_admin_pages_do_not_wait_for_github_and_badge_updates_from_status(): void
+    {
+        $service = $this->service();
+        $this->app->instance(UpdateService::class, $service);
+        Http::assertNothingSent();
+
+        // Halaman admin hanya membaca cache: belum ada data, belum ada badge.
+        $this->actingAs(User::factory()->create())->get('/admin/panduan')->assertOk()
+            ->assertSee('ms-1 d-none" data-update-badge>0<', false)
+            ->assertSee('admin\/pembaruan\/status', false);
+        Http::assertNothingSent();
+
+        // Browser menanyakan status: badge muncul tanpa membuka menu Pembaruan.
+        $this->getJson(route('admin.update.status'))->assertOk()->assertExactJson(['pending' => 1]);
+        $this->get('/admin/panduan')->assertSee('ms-1 " data-update-badge>1<', false);
+
+        auth()->logout();
+        $this->get(route('admin.update.status'))->assertNotFound();
     }
 
     public function test_badge_does_not_retry_github_on_every_page(): void

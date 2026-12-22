@@ -40,6 +40,15 @@ class UpdateController extends Controller
         ]);
     }
 
+    /**
+     * Jumlah pembaruan yang menunggu, untuk badge sidebar yang diperbarui browser.
+     */
+    public function status()
+    {
+        return response()->json(['pending' => $this->updates->pendingCount()])
+            ->header('Cache-Control', 'no-store');
+    }
+
     public function check()
     {
         try {

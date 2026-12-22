@@ -103,6 +103,7 @@ Route::prefix('admin')->middleware(['admin.hidden', 'auth'])->group(function () 
     // Pembaruan website dari GitHub
     Route::get('pembaruan', [UpdateController::class, 'index'])->name('admin.update.index');
     Route::post('pembaruan', [UpdateController::class, 'store'])->middleware('throttle:5,1')->name('admin.update.store');
+    Route::get('pembaruan/status', [UpdateController::class, 'status'])->middleware('throttle:30,1')->name('admin.update.status');
     Route::post('pembaruan/cek', [UpdateController::class, 'check'])->middleware('throttle:10,1')->name('admin.update.check');
     
     // Site Settings
