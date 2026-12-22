@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ListsContent;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use Illuminate\Http\Request;
@@ -9,6 +10,14 @@ use Illuminate\Support\Str;
 
 class AnnouncementController extends Controller
 {
+    use ListsContent;
+
+    private const STATUSES = [
+        'aktif' => 'Aktif',
+        'nonaktif' => 'Nonaktif',
+        'berakhir' => 'Sudah berakhir',
+    ];
+
     public const PRIORITIES = [
         'low' => 'Rendah',
         'normal' => 'Normal',
@@ -16,11 +25,29 @@ class AnnouncementController extends Controller
         'urgent' => 'Penting / Mendesak',
     ];
 
-    public function index()
+    public function index(Request $request)
     {
-        $announcements = Announcement::latest()->get();
+        $filters = $this->listFilters($request, self::STATUSES);
 
-        return view('admin.announcements.index', compact('announcements'));
+        $query = Announcement::latest();
+        $this->applySearch($query, $filters['q'], ['title']);
+        match ($filters['status']) {
+            'aktif' => $query->where('is_active', true),
+            'nonaktif' => $query->where('is_active', false),
+            'berakhir' => $query->whereNotNull('end_date')->where('end_date', '<', now()),
+            default => null,
+        };
+
+        $announcements = $this->paginateList($query);
+        if ($redirect = $this->outOfRange($announcements)) {
+            return $redirect;
+        }
+
+        return view('admin.announcements.index', [
+            'announcements' => $announcements,
+            'filters' => $filters,
+            'statuses' => self::STATUSES,
+        ]);
     }
 
     public function create()
@@ -66,7 +93,7 @@ class AnnouncementController extends Controller
     {
         $announcement->delete();
 
-        return redirect()->route('admin.announcements.index')
+        return $this->backToList('admin.announcements.index')
             ->with('success', 'Pengumuman berhasil dihapus.');
     }
 

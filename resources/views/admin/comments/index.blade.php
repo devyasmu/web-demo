@@ -163,7 +163,7 @@
 
                         <!-- Pagination -->
                         <div class="card-footer">
-                            {{ $comments->withQueryString()->links() }}
+                            {{ $comments->withQueryString()->onEachSide(1)->links('pagination::bootstrap-5') }}
                         </div>
                     @else
                         <div class="text-center py-5">

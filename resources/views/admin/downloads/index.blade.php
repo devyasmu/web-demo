@@ -14,7 +14,8 @@
                 </a>
             </div>
             <div class="card-body">
-                @if($downloads->count() > 0)
+                @include('admin.partials.list-toolbar', ['route' => 'admin.downloads.index', 'items' => $downloads, 'placeholder' => 'Cari judul atau nama file...', 'categories' => $categories])
+                @if($downloads->isNotEmpty())
                     <div class="table-responsive">
                         <table class="table table-striped">
                             <thead>
@@ -76,6 +77,9 @@
                             </tbody>
                         </table>
                     </div>
+                    @include('admin.partials.list-pagination', ['items' => $downloads])
+                @elseif($filters['active'])
+                    @include('admin.partials.list-no-results', ['route' => 'admin.downloads.index'])
                 @else
                     <div class="text-center py-5">
                         <i class="bi bi-download fa-3x text-muted mb-3"></i>

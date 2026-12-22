@@ -14,7 +14,8 @@
                 </a>
             </div>
             <div class="card-body">
-                @if($announcements->count() > 0)
+                @include('admin.partials.list-toolbar', ['route' => 'admin.announcements.index', 'items' => $announcements, 'placeholder' => 'Cari judul pengumuman...'])
+                @if($announcements->isNotEmpty())
                     <div class="table-responsive">
                         <table class="table table-striped">
                             <thead>
@@ -76,6 +77,9 @@
                             </tbody>
                         </table>
                     </div>
+                    @include('admin.partials.list-pagination', ['items' => $announcements])
+                @elseif($filters['active'])
+                    @include('admin.partials.list-no-results', ['route' => 'admin.announcements.index'])
                 @else
                     <div class="text-center py-5">
                         <i class="bi bi-megaphone fa-3x text-muted mb-3"></i>

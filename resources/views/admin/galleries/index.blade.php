@@ -14,7 +14,8 @@
                 </a>
             </div>
             <div class="card-body">
-                @if($galleries->count() > 0)
+                @include('admin.partials.list-toolbar', ['route' => 'admin.galleries.index', 'items' => $galleries, 'placeholder' => 'Cari judul atau lokasi...', 'categories' => $categories])
+                @if($galleries->isNotEmpty())
                     <div class="table-responsive">
                         <table class="table table-striped">
                             <thead>
@@ -87,6 +88,9 @@
                             </tbody>
                         </table>
                     </div>
+                    @include('admin.partials.list-pagination', ['items' => $galleries])
+                @elseif($filters['active'])
+                    @include('admin.partials.list-no-results', ['route' => 'admin.galleries.index'])
                 @else
                     <div class="text-center py-5">
                         <i class="bi bi-images fa-3x text-muted mb-3"></i>

@@ -2,22 +2,56 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ListsContent;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class PostController extends Controller
 {
+    use ListsContent;
+
+    private const STATUSES = [
+        'terbit' => 'Terbit',
+        'draf' => 'Draf',
+        'impor' => 'Hasil Ambil Berita',
+        'draf-impor' => 'Draf hasil Ambil Berita',
+    ];
+
     /** Asal berita impor hanya diisi sistem, tidak dari form. */
     private const SOURCE_FIELDS = ['source_name', 'source_url', 'source_excerpt', 'canonical_to_source'];
 
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $posts = \App\Models\Post::with('category', 'user')->latest()->get();
-        return view('admin.admin-posts.index', compact('posts'));
+        $filters = $this->listFilters($request, self::STATUSES);
+
+        $query = \App\Models\Post::with('category', 'user')->latest();
+        $this->applySearch($query, $filters['q'], ['title']);
+        match ($filters['status']) {
+            'terbit' => $query->where('is_published', true),
+            'draf' => $query->where('is_published', false),
+            'impor' => $query->whereNotNull('source_url')->where('source_url', '!=', ''),
+            'draf-impor' => $query->where('is_published', false)->whereNotNull('source_url')->where('source_url', '!=', ''),
+            default => null,
+        };
+        if ($filters['kategori']) {
+            $query->where('category_id', $filters['kategori']);
+        }
+
+        $posts = $this->paginateList($query);
+        if ($redirect = $this->outOfRange($posts)) {
+            return $redirect;
+        }
+
+        return view('admin.admin-posts.index', [
+            'posts' => $posts,
+            'filters' => $filters,
+            'statuses' => self::STATUSES,
+            'categories' => $this->usedCategories(\App\Models\Post::class),
+        ]);
     }
 
     /**
@@ -127,7 +161,7 @@ class PostController extends Controller
         $this->deleteImportedImage($post);
         $post->delete();
 
-        return redirect()->route('admin.admin-posts.index')
+        return $this->backToList('admin.admin-posts.index')
             ->with('success', 'Post berhasil dihapus.');
     }
 
@@ -147,7 +181,7 @@ class PostController extends Controller
             $post->delete();
         }
 
-        return redirect()->route('admin.admin-posts.index')
+        return $this->backToList('admin.admin-posts.index')
             ->with('success', $posts->count().' post berhasil dihapus.');
     }
 

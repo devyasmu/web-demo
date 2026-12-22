@@ -19,7 +19,8 @@
                 </div>
             </div>
             <div class="card-body">
-                @if($posts->count() > 0)
+                @include('admin.partials.list-toolbar', ['route' => 'admin.admin-posts.index', 'items' => $posts, 'placeholder' => 'Cari judul artikel...', 'categories' => $categories])
+                @if($posts->isNotEmpty())
                     {{-- Form terpisah: kotak centang di tabel terhubung lewat atribut form="bulkDeleteForm". --}}
                     <form id="bulkDeleteForm" action="{{ route('admin.admin-posts.bulk-destroy') }}" method="POST"
                           class="d-flex flex-wrap gap-2 align-items-center mb-3"
@@ -29,7 +30,7 @@
                             <i class="bi bi-trash"></i> Hapus terpilih (<span id="bulkCount">0</span>)
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" id="pickImportedDrafts">
-                            Pilih semua draf impor
+                            Pilih draf impor di halaman ini
                         </button>
                     </form>
                     <div class="table-responsive">
@@ -108,6 +109,9 @@
                             </tbody>
                         </table>
                     </div>
+                    @include('admin.partials.list-pagination', ['items' => $posts])
+                @elseif($filters['active'])
+                    @include('admin.partials.list-no-results', ['route' => 'admin.admin-posts.index'])
                 @else
                     <div class="text-center py-5">
                         <i class="bi bi-newspaper fa-3x text-muted mb-3"></i>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ListsContent;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Download;
@@ -12,17 +13,45 @@ use Illuminate\Support\Str;
 
 class DownloadController extends Controller
 {
+    use ListsContent;
+
+    private const STATUSES = [
+        'aktif' => 'Aktif',
+        'nonaktif' => 'Nonaktif',
+    ];
+
     /** Jenis berkas yang boleh diunggah. */
     public const ALLOWED_TYPES = 'pdf,doc,docx,xls,xlsx,ppt,pptx,zip,jpg,jpeg,png';
 
     /** Batas ukuran berkas dalam KB (20 MB). */
     public const MAX_SIZE_KB = 20480;
 
-    public function index()
+    public function index(Request $request)
     {
-        $downloads = Download::with('category')->latest()->get();
+        $filters = $this->listFilters($request, self::STATUSES);
 
-        return view('admin.downloads.index', compact('downloads'));
+        $query = Download::with('category')->latest();
+        $this->applySearch($query, $filters['q'], ['title', 'file_name']);
+        match ($filters['status']) {
+            'aktif' => $query->where('is_active', true),
+            'nonaktif' => $query->where('is_active', false),
+            default => null,
+        };
+        if ($filters['kategori']) {
+            $query->where('category_id', $filters['kategori']);
+        }
+
+        $downloads = $this->paginateList($query);
+        if ($redirect = $this->outOfRange($downloads)) {
+            return $redirect;
+        }
+
+        return view('admin.downloads.index', [
+            'downloads' => $downloads,
+            'filters' => $filters,
+            'statuses' => self::STATUSES,
+            'categories' => $this->usedCategories(Download::class),
+        ]);
     }
 
     public function create()
@@ -77,7 +106,7 @@ class DownloadController extends Controller
         $this->deleteFile($download->file_path);
         $download->delete();
 
-        return redirect()->route('admin.downloads.index')
+        return $this->backToList('admin.downloads.index')
             ->with('success', 'File download berhasil dihapus.');
     }
 

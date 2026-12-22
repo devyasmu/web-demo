@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ListsContent;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Gallery;
@@ -9,13 +10,42 @@ use Illuminate\Support\Str;
 
 class GalleryController extends Controller
 {
+    use ListsContent;
+
+    private const STATUSES = [
+        'aktif' => 'Aktif',
+        'nonaktif' => 'Nonaktif',
+    ];
+
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $galleries = Gallery::with('category')->latest()->get();
-        return view('admin.galleries.index', compact('galleries'));
+        $filters = $this->listFilters($request, self::STATUSES);
+
+        $query = Gallery::with('category')->latest();
+        $this->applySearch($query, $filters['q'], ['title', 'location']);
+        match ($filters['status']) {
+            'aktif' => $query->where('is_active', true),
+            'nonaktif' => $query->where('is_active', false),
+            default => null,
+        };
+        if ($filters['kategori']) {
+            $query->where('category_id', $filters['kategori']);
+        }
+
+        $galleries = $this->paginateList($query);
+        if ($redirect = $this->outOfRange($galleries)) {
+            return $redirect;
+        }
+
+        return view('admin.galleries.index', [
+            'galleries' => $galleries,
+            'filters' => $filters,
+            'statuses' => self::STATUSES,
+            'categories' => $this->usedCategories(Gallery::class),
+        ]);
     }
 
     /**
@@ -180,7 +210,7 @@ class GalleryController extends Controller
     public function destroy(\App\Models\Gallery $gallery)
     {
         $gallery->delete();
-        return redirect()->route('admin.galleries.index')
+        return $this->backToList('admin.galleries.index')
             ->with('success', 'Galeri berhasil dihapus.');
     }
 }

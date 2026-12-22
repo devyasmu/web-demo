@@ -326,6 +326,7 @@
                 <li>Centang <strong>Terbit</strong> agar tampil di website. Tanpa centang, artikel tersimpan sebagai <em>draf</em>.</li>
                 <li>Centang <strong>Featured</strong> agar artikel juga tampil di beranda.</li>
             </ol>
+            <p>Daftar artikel dibagi 20 per halaman. Gunakan kotak <strong>Cari</strong> dan pilihan status/kategori di atas tabel untuk menemukan artikel; cara yang sama berlaku di Pengumuman, Galeri, dan Download.</p>
             <div class="guide-tip">Unggah berita kegiatan maksimal 1–2 hari setelah acara, selagi masih hangat. Pengunjung (dan Google) menyukai website yang rutin diperbarui.</div>
         </x-admin.guide-section>
 
@@ -343,7 +344,7 @@
                 <li><strong>Situs pemerintah</strong>: isi ditulis ulang AI dengan pola 5W1H. Foto asli berita ikut diambil dan diberi keterangan <em>Foto: nama sumber</em>; jika berita tidak punya foto, dibuatkan gambar sampul berisi judul. Cocokkan nama, angka, dan tanggal dengan <strong>teks asli</strong> di atas form sebelum terbit. Gambarnya boleh diganti foto milik sekolah.</li>
                 <li><strong>Lembaga yayasan</strong> (SMK YASMU, MA YASMU): judul dan kalimat diolah ringan oleh AI agar tidak sama persis, foto asli ikut diambil, dan Google diarahkan ke berita aslinya. Tanpa AI, isinya disalin apa adanya.</li>
             </ul>
-            <p>Sumber dan link ke berita asli otomatis tampil di bawah berita. Berita yang sudah pernah diambil ditandai <em>Sudah diambil</em>. Untuk membuang banyak draf sekaligus, centang di daftar Post/Artikel (atau klik <strong>Pilih semua draf impor</strong>), lalu <strong>Hapus terpilih</strong>.</p>
+            <p>Sumber dan link ke berita asli otomatis tampil di bawah berita. Berita yang sudah pernah diambil ditandai <em>Sudah diambil</em>. Untuk membuang banyak draf sekaligus, buka daftar Post/Artikel, pilih status <strong>Draf hasil Ambil Berita</strong>, klik <strong>Pilih draf impor di halaman ini</strong>, lalu <strong>Hapus terpilih</strong>. Daftar dibagi 20 per halaman, jadi ulangi untuk halaman berikutnya.</p>
             <div class="guide-warn">Biarkan centang <strong>Sembunyikan dari Google</strong> pada berita dari situs pemerintah, kecuali Anda sudah menambahkan tulisan sendiri. Banyak artikel olahan dari situs lain bisa menurunkan peringkat seluruh website di Google. Cukup ambil beberapa berita setiap beberapa hari.</div>
         </x-admin.guide-section>
 
