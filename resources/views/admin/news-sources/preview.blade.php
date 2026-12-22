@@ -60,7 +60,7 @@
                             <input class="form-check-input" type="radio" name="mode" id="modeRewrite" value="rewrite" checked>
                             <label class="form-check-label" for="modeRewrite">
                                 <strong>Situs pemerintah/umum</strong>
-                                <span class="d-block small text-muted">Ditulis ulang AI pola 5W1H, gambar sampul otomatis, disembunyikan dari Google.</span>
+                                <span class="d-block small text-muted">Ditulis ulang AI pola 5W1H, foto asli dengan keterangan sumber, disembunyikan dari Google.</span>
                             </label>
                         </div>
                         <div class="form-check mt-2">

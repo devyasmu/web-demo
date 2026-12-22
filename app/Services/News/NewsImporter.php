@@ -84,7 +84,9 @@ class NewsImporter
             $written = $this->writer->enabled()
                 ? $this->writer->rewrite($item['title'], $text, $source['name'])
                 : $this->withoutAi($item, $text);
-            $image = $this->images->cover($written['title'], $source['name']);
+            // Foto asli berita (diunduh, dengan keterangan sumber); sampul buatan sistem bila tidak ada.
+            $image = $this->images->download($article['image'], 400)
+                ?? $this->images->cover($written['title'], $source['name']);
         }
 
         return Post::create($written + [

@@ -37,6 +37,9 @@
                         <img src="{{ Storage::url($post->featured_image) }}" 
                              alt="{{ $post->title }}" 
                              class="card-img-top" style="height: 400px; object-fit: cover;">
+                        @if($post->isImported() && ! str_starts_with($post->featured_image, \App\Services\News\NewsImages::COVER_PREFIX))
+                            <small class="post-photo-credit">Foto: {{ $post->source_name }}</small>
+                        @endif
                         @if($post->featured)
                             <div class="position-absolute top-0 end-0 m-3">
                                 <span class="badge bg-warning fs-6">
@@ -207,6 +210,17 @@
     color: var(--primary-color);
     margin-top: 2rem;
     margin-bottom: 1rem;
+}
+
+.post-photo-credit {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 2px 10px;
+    font-size: .75rem;
+    color: #fff;
+    background: rgba(0, 0, 0, .55);
+    border-top-left-radius: 4px;
 }
 
 .post-source {

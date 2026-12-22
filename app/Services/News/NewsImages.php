@@ -8,8 +8,9 @@ use Illuminate\Support\Str;
 
 /**
  * Gambar utama berita impor:
- * - sampul buatan sistem (judul di atas warna tema) untuk berita pemerintah,
- * - foto asli yang diunduh untuk berita lembaga yayasan sendiri.
+ * - foto asli dari berita sumber, diunduh dan disimpan di situs ini (bukan ditautkan),
+ *   ditampilkan dengan keterangan "Foto: nama sumber";
+ * - sampul buatan sistem (judul di atas warna tema) bila berita tidak punya foto yang layak.
  * Hasilnya path di disk "public", atau null bila gagal (berita tetap tersimpan).
  */
 class NewsImages
@@ -17,6 +18,9 @@ class NewsImages
     private const WIDTH = 1200;
     private const HEIGHT = 630;
     private const MAX_DOWNLOAD_BYTES = 5 * 1024 * 1024;
+
+    /** Awalan nama file sampul buatan sistem, untuk membedakannya dari foto sumber. */
+    public const COVER_PREFIX = 'posts/berita-sampul-';
 
     public function __construct(private SafeFetcher $fetcher)
     {
@@ -76,7 +80,7 @@ class NewsImages
         $jpeg = ob_get_clean();
         imagedestroy($image);
 
-        $path = 'posts/berita-'.Str::random(12).'.jpg';
+        $path = self::COVER_PREFIX.Str::random(12).'.jpg';
 
         return Storage::disk('public')->put($path, $jpeg) ? $path : null;
     }
@@ -84,9 +88,16 @@ class NewsImages
     /**
      * Unduh foto dari situs lembaga sendiri.
      */
-    public function download(?string $url): ?string
+    /**
+     * Unduh foto. $minWidth menolak gambar kecil (ikon, logo, thumbnail).
+     */
+    public function download(?string $url, int $minWidth = 0): ?string
     {
         if (! $url || ! preg_match('#^https?://#i', $url)) {
+            return null;
+        }
+        // Logo/ikon situs sering dipakai sebagai og:image bila berita tidak punya foto.
+        if ($minWidth > 0 && preg_match('~(logo|icon|favicon|avatar|placeholder|default)[^/]*$~i', (string) parse_url($url, PHP_URL_PATH))) {
             return null;
         }
 
@@ -109,7 +120,7 @@ class NewsImages
             'image/gif' => 'gif',
             default => null,
         };
-        if (! $ext) {
+        if (! $ext || ($info[0] ?? 0) < $minWidth || ($info[1] ?? 0) < $minWidth / 3) {
             return null;
         }
 

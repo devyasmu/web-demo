@@ -150,8 +150,8 @@ class NewsImportTest extends TestCase
         $this->assertStringContainsString('<h2>Cara Mendaftar</h2>', $post->content);
         $this->assertStringNotContainsString('<script>', $post->content);
 
-        // Sampul buatan sistem, bukan foto dari situs sumber.
-        $this->assertNotNull($post->featured_image);
+        // Berita tanpa foto: sampul buatan sistem.
+        $this->assertStringStartsWith(\App\Services\News\NewsImages::COVER_PREFIX, $post->featured_image);
         Storage::disk('public')->assertExists($post->featured_image);
         $this->assertSame('image/jpeg', getimagesizefromstring(Storage::disk('public')->get($post->featured_image))['mime']);
 
@@ -160,6 +160,48 @@ class NewsImportTest extends TestCase
             && $r->hasHeader('Authorization', 'Bearer sk-uji')
             && $r['model'] === 'model-uji'
             && str_contains($r['messages'][1]['content'], 'Isi lengkap berita PPG'));
+    }
+
+    /**
+     * @dataProvider governmentPhotos
+     */
+    public function test_government_news_uses_original_photo_with_credit_when_suitable(string $imageUrl, int $width, bool $used): void
+    {
+        config(['services.sumopod.key' => null]);
+        ob_start();
+        imagejpeg(imagecreatetruecolor($width, (int) ($width * 0.6)));
+        $photo = ob_get_clean();
+        Http::fake([
+            'kemenag.go.id/api/articles/ab12c' => Http::response(['data' => [
+                'content' => '<p>Isi lengkap berita PPG.</p>',
+                'image' => ['thumbnail' => 'https://cms.kemenag.go.id/kecil.jpg', 'full' => $imageUrl],
+            ]]),
+            'cms.kemenag.go.id/*' => Http::response($photo, 200, ['Content-Type' => 'image/jpeg']),
+        ]);
+        $this->fakeSources(); // didaftarkan sesudahnya: tiruan di atas yang dipakai lebih dulu
+
+        $this->importKemenag([self::URL_A])->assertSessionHas('success');
+
+        $post = Post::sole();
+        $isCover = str_starts_with($post->featured_image, \App\Services\News\NewsImages::COVER_PREFIX);
+        $this->assertSame($used, ! $isCover);
+        Storage::disk('public')->assertExists($post->featured_image);
+        if ($used) {
+            $this->assertSame($photo, Storage::disk('public')->get($post->featured_image)); // disimpan di situs sendiri
+        }
+
+        $post->update(['is_published' => true, 'published_at' => now()]);
+        $page = $this->get(route('posts.show', $post->slug))->assertOk();
+        $used ? $page->assertSee('Foto: Kementerian Agama RI') : $page->assertDontSee('Foto: Kementerian Agama RI');
+    }
+
+    public static function governmentPhotos(): array
+    {
+        return [
+            'foto berita' => ['https://cms.kemenag.go.id/storage/posts/ppg.jpg', 800, true],
+            'logo situs' => ['https://cms.kemenag.go.id/images/logo-kemenag.jpg', 800, false],
+            'gambar kecil' => ['https://cms.kemenag.go.id/storage/posts/ikon.jpg', 120, false],
+        ];
     }
 
     public function test_foundation_school_news_is_paraphrased_with_photo_and_canonical(): void

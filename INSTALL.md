@@ -233,10 +233,10 @@ Menu **Konten → Ambil Berita** mengambil berita terbaru, lalu berita yang dipi
 
 | Key | Sumber | Cara ambil | Perlakuan |
 |---|---|---|---|
-| `kemenag` | Kemenag RI | RSS + API | Ditulis ulang AI, sampul otomatis, `noindex` |
-| `kemenag-jatim` | Kanwil Kemenag Jatim | Halaman berita | Ditulis ulang AI, sampul otomatis, `noindex` |
-| `kemendikdasmen` | Kemendikdasmen (siaran pers) | Beranda | Ditulis ulang AI, sampul otomatis, `noindex` |
-| `ditsmp` | Direktorat SMP | RSS | Ditulis ulang AI, sampul otomatis, `noindex` |
+| `kemenag` | Kemenag RI | RSS + API | Ditulis ulang AI, foto asli + keterangan sumber, `noindex` |
+| `kemenag-jatim` | Kanwil Kemenag Jatim | Halaman berita | Ditulis ulang AI, foto asli + keterangan sumber, `noindex` |
+| `kemendikdasmen` | Kemendikdasmen (siaran pers) | Beranda | Ditulis ulang AI, foto asli + keterangan sumber, `noindex` |
+| `ditsmp` | Direktorat SMP | RSS | Ditulis ulang AI, foto asli + keterangan sumber, `noindex` |
 | `smk-yasmu` | SMK YASMU Gresik | Halaman berita | Diparafrase ringan AI (tanpa AI: disalin), foto asli, canonical ke berita asli |
 | `ma-yasmu` | MA YASMU | RSS + halaman berita | Diparafrase ringan AI (tanpa AI: disalin), foto asli, canonical ke berita asli |
 
@@ -266,7 +266,7 @@ SUMOPOD_MODEL=claude-haiku-5-5
 
 Nama model harus persis seperti di tab Models dashboard Sumopod. Satu berita memakai satu permintaan AI, dengan teks sumber dipotong paling banyak 6.000 karakter dan jawaban paling banyak 2.500 token (`SUMOPOD_MAX_TOKENS`). Proses berpikir model dimatikan (`SUMOPOD_REASONING_EFFORT=none`) karena token berpikir ikut dibayar; kosongkan nilainya jika model yang dipilih menolak parameter itu. Pasang batas kredit kecil pada API key di dashboard Sumopod. Tanpa `SUMOPOD_API_KEY`, berita masuk berisi ringkasan saja.
 
-Gambar sampul dibuat dengan ekstensi PHP `gd` (dengan FreeType) memakai font Poppins (lisensi OFL, `resources/fonts/`). Tanpa `gd`, berita tetap masuk tanpa gambar.
+Foto asli diunduh dan disimpan di situs sendiri (tidak ditautkan ke situs sumber), maks. 5 MB, minimal lebar 400 px; logo dan ikon dilewati. Di halaman berita foto diberi keterangan *Foto: nama sumber*. Berita tanpa foto yang layak diberi gambar sampul berisi judul. Gambar sampul dibuat dengan ekstensi PHP `gd` (dengan FreeType) memakai font Poppins (lisensi OFL, `resources/fonts/`). Tanpa `gd`, berita tetap masuk tanpa gambar.
 
 Setelah mengubah `.env`, jalankan `php artisan config:clear` jika config pernah di-cache.
 

@@ -340,7 +340,7 @@
             </ol>
             <h6>Perbedaan sumber</h6>
             <ul>
-                <li><strong>Situs pemerintah</strong>: isi ditulis ulang AI dengan pola 5W1H dan diberi gambar sampul otomatis berisi judul. Cocokkan nama, angka, dan tanggal dengan <strong>teks asli</strong> di atas form sebelum terbit. Gambar sampul boleh diganti foto milik sekolah.</li>
+                <li><strong>Situs pemerintah</strong>: isi ditulis ulang AI dengan pola 5W1H. Foto asli berita ikut diambil dan diberi keterangan <em>Foto: nama sumber</em>; jika berita tidak punya foto, dibuatkan gambar sampul berisi judul. Cocokkan nama, angka, dan tanggal dengan <strong>teks asli</strong> di atas form sebelum terbit. Gambarnya boleh diganti foto milik sekolah.</li>
                 <li><strong>Lembaga yayasan</strong> (SMK YASMU, MA YASMU): judul dan kalimat diolah ringan oleh AI agar tidak sama persis, foto asli ikut diambil, dan Google diarahkan ke berita aslinya. Tanpa AI, isinya disalin apa adanya.</li>
             </ul>
             <p>Sumber dan link ke berita asli otomatis tampil di bawah berita. Berita yang sudah pernah diambil ditandai <em>Sudah diambil</em>. Untuk membuang banyak draf sekaligus, centang di daftar Post/Artikel (atau klik <strong>Pilih semua draf impor</strong>), lalu <strong>Hapus terpilih</strong>.</p>
@@ -353,7 +353,7 @@
             <ol>
                 <li>Buka <strong>Konten → Sumber Berita</strong>, tempel alamat halaman daftar berita (misal <code>https://contoh.sch.id/berita</code>) atau alamat RSS-nya, lalu klik <strong>Periksa</strong>.</li>
                 <li>Sistem mengenali sendiri cara membacanya dan menampilkan judul-judul berita serta contoh isinya. Jika contoh isi kosong atau salah, jangan disimpan.</li>
-                <li>Pilih jenisnya: <strong>Situs pemerintah/umum</strong> (ditulis ulang AI, sampul otomatis, disembunyikan dari Google) atau <strong>Lembaga milik yayasan</strong> (parafrase ringan, foto asli, Google diarahkan ke berita asli).</li>
+                <li>Pilih jenisnya: <strong>Situs pemerintah/umum</strong> (ditulis ulang AI, foto asli dengan keterangan sumber, disembunyikan dari Google) atau <strong>Lembaga milik yayasan</strong> (parafrase ringan, foto asli, Google diarahkan ke berita asli).</li>
                 <li>Centang pernyataan izin, lalu <strong>Simpan sumber</strong>. Sumber langsung muncul sebagai tab di Ambil Berita.</li>
             </ol>
             <p>Tombol <strong>Matikan</strong> menyembunyikan sumber dari Ambil Berita di situs ini saja, termasuk sumber bawaan. Sumber tambahan bisa dihapus; berita yang sudah diambil darinya tetap ada.</p>

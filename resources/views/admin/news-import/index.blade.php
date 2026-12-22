@@ -34,7 +34,7 @@
                 <div class="alert {{ $aiEnabled ? 'alert-info' : 'alert-warning' }}">
                     @if($aiEnabled)
                         <i class="bi bi-stars"></i>
-                        Berita dari situs pemerintah ditulis ulang oleh AI (<code>{{ $aiModel }}</code>) dengan pola 5W1H dan diberi gambar sampul otomatis.
+                        Berita dari situs pemerintah ditulis ulang oleh AI (<code>{{ $aiModel }}</code>) dengan pola 5W1H. Foto aslinya ikut diambil dengan keterangan sumber (tanpa foto: sampul otomatis).
                         Biayanya sekitar Rp20 per berita.
                     @else
                         <i class="bi bi-exclamation-triangle"></i>

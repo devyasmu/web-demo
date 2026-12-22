@@ -141,7 +141,7 @@ class NewsSources
             $result = $this->fromKemenagApi($item['url']) + $result;
         }
 
-        if ($result['text'] === '' || ($source['mode'] === 'copy' && ! $result['image'])) {
+        if ($result['text'] === '' || ! $result['image']) {
             try {
                 $response = $this->get($item['url']);
                 if ($response->successful()) {
@@ -304,8 +304,13 @@ class NewsSources
         }
 
         $html = $this->extractor->sanitizeHtml($content, $url);
+        $image = $response->json('data.image.full') ?: $response->json('data.image.medium') ?: $response->json('data.image.thumbnail');
 
-        return ['html' => $html, 'text' => $this->extractor->toText($html)];
+        return array_filter([
+            'html' => $html,
+            'text' => $this->extractor->toText($html),
+            'image' => is_string($image) && preg_match('#^https?://#i', $image) ? $image : null,
+        ], fn ($value) => $value !== null);
     }
 
     private function section(string $url, array $source): string

@@ -68,7 +68,7 @@
                                         @if($source['mode'] === 'copy')
                                             Lembaga yayasan: parafrase ringan, foto asli, canonical
                                         @else
-                                            Ditulis ulang 5W1H, sampul otomatis, noindex
+                                            Ditulis ulang 5W1H, foto asli + keterangan sumber, noindex
                                         @endif
                                     </td>
                                     <td class="small">{{ $source['list']['type'] === 'rss' ? 'RSS' : 'Halaman berita' }}</td>
