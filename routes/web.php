@@ -199,6 +199,7 @@ Route::prefix('admin')->middleware(['admin.hidden', 'auth'])->group(function () 
     Route::post('ambil-berita', [NewsImportController::class, 'store'])->middleware('throttle:6,1')->name('admin.news-import.store');
 
     // Posts
+    Route::post('admin-posts/hapus-massal', [AdminPostController::class, 'bulkDestroy'])->name('admin.admin-posts.bulk-destroy');
     Route::resource('admin-posts', AdminPostController::class)
         ->parameters(['admin-posts' => 'post'])
         ->names([

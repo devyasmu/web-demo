@@ -84,19 +84,19 @@
                         @elseif(empty($items))
                             <p class="text-muted mb-0">Belum ada berita yang bisa ditampilkan.</p>
                         @else
-                            <p class="text-muted small">Pilih paling banyak {{ $maxPerRun }} berita. Berita bertanda <span class="badge bg-success">Pendidikan</span> ditampilkan paling atas.</p>
+                            <p class="text-muted small">Pilih paling banyak {{ $maxPerRun }} berita. Berita bertanda <span class="badge bg-success">Pendidikan</span> ditampilkan paling atas. Opini dan feature tidak bisa diambil karena merupakan karya pribadi penulisnya.</p>
                             <div class="list-group">
                                 @foreach($items as $item)
-                                    @php $postId = $imported[$item['url']] ?? null; $labels = $item['labels']; @endphp
-                                    <label class="list-group-item d-flex gap-3 {{ $postId ? 'bg-light' : '' }}">
+                                    @php $postId = $imported[$item['url']] ?? null; $labels = $item['labels']; $blocked = $postId || $labels['opinion']; @endphp
+                                    <label class="list-group-item d-flex gap-3 {{ $blocked ? 'bg-light' : '' }}">
                                         <input class="form-check-input flex-shrink-0 mt-1 news-pick" type="checkbox" name="urls[]" value="{{ $item['url'] }}"
-                                               @checked(in_array($item['url'], old('urls', []))) @disabled($postId)>
+                                               @checked(! $blocked && in_array($item['url'], old('urls', []))) @disabled($blocked)>
                                         <span class="flex-grow-1">
                                             <strong>{{ $item['title'] }}</strong>
                                             <span class="d-block small mt-1">
                                                 @if($labels['education'])<span class="badge bg-success">Pendidikan</span>@endif
                                                 @foreach($labels['levels'] as $level)<span class="badge bg-primary-subtle text-primary-emphasis border">{{ $level }}</span> @endforeach
-                                                @if($labels['opinion'])<span class="badge bg-warning text-dark" title="Tulisan pribadi penulisnya">Opini/Feature</span>@endif
+                                                @if($labels['opinion'])<span class="badge bg-warning text-dark">Opini/Feature: tulisan pribadi, tidak bisa diambil. Baca di situs aslinya.</span>@endif
                                                 <span class="text-muted">
                                                     @if($item['section']) {{ $item['section'] }} &middot; @endif
                                                     @if($item['published_at']) {{ $item['published_at']->timezone(config('app.timezone'))->translatedFormat('d M Y H:i') }} &middot; @endif

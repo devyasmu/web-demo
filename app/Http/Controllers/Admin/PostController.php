@@ -124,10 +124,43 @@ class PostController extends Controller
      */
     public function destroy(\App\Models\Post $post)
     {
+        $this->deleteImportedImage($post);
         $post->delete();
 
         return redirect()->route('admin.admin-posts.index')
             ->with('success', 'Post berhasil dihapus.');
+    }
+
+    /**
+     * Hapus beberapa post sekaligus dari daftar.
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array|min:1|max:200',
+            'ids.*' => 'integer',
+        ], ['ids.required' => 'Pilih minimal satu post.']);
+
+        $posts = \App\Models\Post::whereIn('id', $request->input('ids'))->get();
+        foreach ($posts as $post) {
+            $this->deleteImportedImage($post);
+            $post->delete();
+        }
+
+        return redirect()->route('admin.admin-posts.index')
+            ->with('success', $posts->count().' post berhasil dihapus.');
+    }
+
+    /**
+     * Gambar buatan/unduhan fitur Ambil Berita ikut dihapus bila tidak dipakai post lain.
+     */
+    private function deleteImportedImage(\App\Models\Post $post): void
+    {
+        $image = $post->featured_image;
+        if ($post->isImported() && $image && str_starts_with($image, 'posts/berita-')
+            && ! \App\Models\Post::where('featured_image', $image)->where('id', '!=', $post->id)->exists()) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($image);
+        }
     }
 
     private function uniqueSlug(string $title, ?int $ignoreId = null): string

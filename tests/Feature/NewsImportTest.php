@@ -53,6 +53,43 @@ class NewsImportTest extends TestCase
             ->assertSee('model-uji');
     }
 
+    public function test_opinion_pieces_cannot_be_picked_or_imported(): void
+    {
+        $this->fakeSources();
+
+        $html = $this->get(route('admin.news-import.index', ['sumber' => 'kemenag']))->assertOk()
+            ->assertSee('tulisan pribadi, tidak bisa diambil')->getContent();
+        $this->assertMatchesRegularExpression('~value="'.preg_quote(self::URL_B, '~').'"\s+disabled~', $html);
+
+        // Dikirim paksa tetap ditolak server, tanpa memanggil AI.
+        $this->importKemenag([self::URL_B])
+            ->assertSessionHas('error', fn ($m) => str_contains($m, 'opini/tulisan pribadi tidak bisa diambil'));
+
+        $this->assertSame(0, Post::count());
+        Http::assertNotSent(fn (Request $r) => str_contains($r->url(), 'sumopod'));
+    }
+
+    public function test_bulk_delete_removes_posts_and_their_import_images(): void
+    {
+        Storage::disk('public')->put('posts/berita-aaa.jpg', 'x');
+        Storage::disk('public')->put('posts/foto-sendiri.jpg', 'x');
+        $imported = $this->importedPost(self::URL_A, ['featured_image' => 'posts/berita-aaa.jpg']);
+        $own = $this->importedPost(self::URL_B, ['featured_image' => 'posts/foto-sendiri.jpg']);
+        $keep = $this->importedPost('https://kemenag.go.id/nasional/lain-cc33d');
+
+        $this->post(route('admin.admin-posts.bulk-destroy'), ['ids' => [$imported->id, $own->id]])
+            ->assertRedirect(route('admin.admin-posts.index'))
+            ->assertSessionHas('success', '2 post berhasil dihapus.');
+
+        $this->assertSame([$keep->id], Post::pluck('id')->all());
+        Storage::disk('public')->assertMissing('posts/berita-aaa.jpg');
+        // Foto yang diganti admin sendiri tidak ikut dihapus.
+        Storage::disk('public')->assertExists('posts/foto-sendiri.jpg');
+
+        $this->post(route('admin.admin-posts.bulk-destroy'), [])->assertSessionHasErrors('ids');
+        $this->get(route('admin.admin-posts.index'))->assertOk()->assertSee('Hapus terpilih')->assertSee('form="bulkDeleteForm"', false);
+    }
+
     public function test_foundation_site_also_gets_its_own_schools(): void
     {
         $sources = app(NewsSources::class);

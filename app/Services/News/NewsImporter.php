@@ -40,6 +40,12 @@ class NewsImporter
                 continue;
             }
 
+            // Opini/feature adalah karya pribadi penulisnya: tidak disadur.
+            if ($this->sources->labels($item, $source)['opinion']) {
+                $result['errors'][] = Str::limit($item['title'], 60).': opini/tulisan pribadi tidak bisa diambil.';
+                continue;
+            }
+
             try {
                 $result['created'][] = $this->createDraft($source, $item, $categoryId, $userId);
             } catch (\Throwable $e) {

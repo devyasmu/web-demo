@@ -20,10 +20,23 @@
             </div>
             <div class="card-body">
                 @if($posts->count() > 0)
+                    {{-- Form terpisah: kotak centang di tabel terhubung lewat atribut form="bulkDeleteForm". --}}
+                    <form id="bulkDeleteForm" action="{{ route('admin.admin-posts.bulk-destroy') }}" method="POST"
+                          class="d-flex flex-wrap gap-2 align-items-center mb-3"
+                          onsubmit="return confirm('Hapus ' + document.querySelectorAll('.bulk-pick:checked').length + ' post terpilih? Tindakan ini tidak bisa dibatalkan.')">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-danger" id="bulkDeleteButton" disabled>
+                            <i class="bi bi-trash"></i> Hapus terpilih (<span id="bulkCount">0</span>)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="pickImportedDrafts">
+                            Pilih semua draf impor
+                        </button>
+                    </form>
                     <div class="table-responsive">
                         <table class="table table-striped">
                             <thead>
                                 <tr>
+                                    <th style="width:1%"><input type="checkbox" class="form-check-input" id="bulkAll" title="Pilih semua"></th>
                                     <th>Gambar</th>
                                     <th>Judul</th>
                                     <th>Kategori</th>
@@ -36,6 +49,10 @@
                             <tbody>
                                 @foreach($posts as $post)
                                 <tr>
+                                    <td>
+                                        <input type="checkbox" class="form-check-input bulk-pick" name="ids[]" value="{{ $post->id }}" form="bulkDeleteForm"
+                                               data-imported-draft="{{ $post->isImported() && ! $post->is_published ? 1 : 0 }}" aria-label="Pilih {{ $post->title }}">
+                                    </td>
                                     <td>
                                         @if($post->featured_image)
                                             <img src="{{ asset('storage/' . $post->featured_image) }}" alt="{{ $post->title }}" 
@@ -106,3 +123,30 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const picks = Array.from(document.querySelectorAll('.bulk-pick'));
+    const all = document.getElementById('bulkAll');
+    const button = document.getElementById('bulkDeleteButton');
+    const count = document.getElementById('bulkCount');
+    if (!button) return;
+
+    const sync = () => {
+        const n = picks.filter(p => p.checked).length;
+        count.textContent = n;
+        button.disabled = n === 0;
+        all.checked = n > 0 && n === picks.length;
+        all.indeterminate = n > 0 && n < picks.length;
+    };
+
+    picks.forEach(p => p.addEventListener('change', sync));
+    all.addEventListener('change', () => { picks.forEach(p => p.checked = all.checked); sync(); });
+    document.getElementById('pickImportedDrafts').addEventListener('click', () => {
+        picks.forEach(p => p.checked = p.dataset.importedDraft === '1');
+        sync();
+    });
+});
+</script>
+@endpush
