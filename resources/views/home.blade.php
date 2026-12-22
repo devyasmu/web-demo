@@ -21,8 +21,14 @@
     $defaultHeroHeadline = $siteTagline ?: 'Generasi beradab, siap tumbuh.';
     $defaultHeroImage = null;
 
-    if (optional($postList->first())->featured_image) {
-        $defaultHeroImage = asset('storage/' . $postList->first()->featured_image);
+    // Latar hero tanpa slider: foto berita featured. Gambar sampul berisi judul (hasil Ambil Berita) dan
+    // foto dari situs pemerintah dilewati: sampul jadi teks samar di belakang judul, foto pemerintah wajib
+    // tampil dengan keterangan sumbernya. Foto lembaga yayasan sendiri (canonical ke sumber) boleh.
+    $heroPost = $postList->first(fn ($post) => $post->featured_image
+        && ! str_starts_with($post->featured_image, \App\Services\News\NewsImages::COVER_PREFIX)
+        && ! ($post->isImported() && ! $post->canonical_to_source));
+    if ($heroPost) {
+        $defaultHeroImage = asset('storage/' . $heroPost->featured_image);
     }
 
     if (!$defaultHeroImage && optional($programList->first())->featured_image) {
@@ -69,10 +75,11 @@
             ['title' => 'Kontak', 'url' => route('contacts.index'), 'icon' => 'bi bi-chat-dots', 'external' => false],
         ]);
 
-    $programCount = $programList->count();
-    $postCount = $postList->count();
-    $testimonialCount = $testimonialList->count();
-    $serviceCount = $quickLinksResolved->count();
+    $totalOf = fn ($items, $list) => $items instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator ? $items->total() : $list->count();
+    $programCount = $totalOf($featuredPrograms ?? null, $programList);
+    $postCount = $postTotal ?? $postList->count();
+    $testimonialCount = $totalOf($testimonials ?? null, $testimonialList);
+    $galleryCount = $galleryTotal ?? 0;
 @endphp
 
 @if(isset($error))
@@ -106,7 +113,7 @@
                     </a>
                 </div>
             </div>
-            @if($programCount + $postCount + $testimonialCount > 0)
+            @if($programCount + $postCount + $testimonialCount + $galleryCount > 0)
             <aside class="home-live-card">
                 <div class="home-live-head">
                     <div>
@@ -116,7 +123,7 @@
                     <span class="home-live-dot"></span>
                 </div>
                 <div class="home-live-grid">
-                    @foreach(array_filter(['Program' => $programCount, 'Berita' => $postCount, 'Testimoni' => $testimonialCount, 'Akses' => $serviceCount]) as $label => $count)
+                    @foreach(array_filter(['Program' => $programCount, 'Berita' => $postCount, 'Testimoni' => $testimonialCount, 'Galeri' => $galleryCount]) as $label => $count)
                     <div><b>{{ $count }}</b><span>{{ $label }}</span></div>
                     @endforeach
                 </div>

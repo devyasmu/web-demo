@@ -14,6 +14,7 @@ use App\Models\Testimonial;
 use App\Models\Statistic;
 use App\Models\Feature;
 use App\Models\QuickLink;
+use App\Models\Gallery;
 
 class HomeController extends Controller
 {
@@ -40,7 +41,13 @@ class HomeController extends Controller
             $features = Feature::active()->ordered()->get();
             $quickLinks = QuickLink::active()->ordered()->get();
 
+            // Jumlah sebenarnya untuk kotak ringkasan di bagian atas (bukan jumlah yang tampil di beranda).
+            $postTotal = Post::published()->count();
+            $galleryTotal = Gallery::active()->count();
+
             return view('home', compact(
+                'postTotal',
+                'galleryTotal',
                 'siteSettings',
                 'sliders', 
                 'runningTexts',
