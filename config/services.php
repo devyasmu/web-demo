@@ -31,4 +31,14 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // AI untuk menulis ulang berita impor (API format OpenAI). Kosongkan key untuk mematikan AI.
+    'sumopod' => [
+        'key' => env('SUMOPOD_API_KEY'),
+        'base_url' => env('SUMOPOD_BASE_URL', 'https://ai.sumopod.com/v1'),
+        'model' => env('SUMOPOD_MODEL', 'claude-haiku-5-5'),
+        'max_tokens' => (int) env('SUMOPOD_MAX_TOKENS', 2500),
+        // "none" mematikan proses berpikir model (token berpikir ikut dibayar). Kosongkan bila model menolaknya.
+        'reasoning_effort' => env('SUMOPOD_REASONING_EFFORT', 'none'),
+    ],
+
 ];

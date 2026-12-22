@@ -21,6 +21,7 @@
         ]],
         ['Konten', 'bi bi-newspaper', [
             ['Post/Artikel', 'bi bi-newspaper', 'admin.admin-posts.index', 'admin.admin-posts*'],
+            ['Ambil Berita', 'bi bi-cloud-download', 'admin.news-import.index', 'admin.news-import*'],
             ['Kategori', 'bi bi-tags', 'admin.categories.index', 'admin.categories*'],
             ['Pengumuman', 'bi bi-megaphone', 'admin.announcements.index', 'admin.announcements*'],
             ['Galeri', 'bi bi-collection', 'admin.galleries.index', 'admin.galleries*'],

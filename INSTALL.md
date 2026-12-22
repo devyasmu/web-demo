@@ -227,6 +227,40 @@ php artisan optimize:clear
 chown -R www:www /path/folder-situs    # sesuaikan user web server
 ```
 
+## Ambil berita dari situs resmi
+
+Menu **Konten → Ambil Berita** mengambil berita terbaru, lalu berita yang dipilih admin masuk sebagai draf dengan sumber dan link ke berita aslinya. Sumbernya diatur di `config/news.php`:
+
+| Key | Sumber | Cara ambil | Perlakuan |
+|---|---|---|---|
+| `kemenag` | Kemenag RI | RSS + API | Ditulis ulang AI, sampul otomatis, `noindex` |
+| `kemenag-jatim` | Kanwil Kemenag Jatim | Halaman berita | Ditulis ulang AI, sampul otomatis, `noindex` |
+| `kemendikdasmen` | Kemendikdasmen (siaran pers) | Beranda | Ditulis ulang AI, sampul otomatis, `noindex` |
+| `ditsmp` | Direktorat SMP | RSS | Ditulis ulang AI, sampul otomatis, `noindex` |
+| `smk-yasmu` | SMK YASMU Gresik | Halaman berita | Disalin apa adanya dengan foto, canonical ke berita asli |
+| `ma-yasmu` | MA YASMU | RSS + halaman berita | Disalin apa adanya dengan foto, canonical ke berita asli |
+
+Semua situs memakai empat sumber pemerintah. `yasmumanyar.or.id` otomatis juga memakai `smk-yasmu` dan `ma-yasmu`. Untuk memilih sumber sendiri, isi `.env`, misalnya untuk madrasah:
+
+```env
+NEWS_SOURCES=kemenag,kemenag-jatim
+```
+
+Dinas Pendidikan Jatim tidak dipakai karena situsnya menolak akses otomatis (HTTP 403). Sumber yang dibaca dari halaman (bukan RSS) bisa berhenti bekerja jika tampilan situsnya berubah; halaman Ambil Berita akan menampilkan pesan error untuk sumber itu saja.
+
+Agar isi berita pemerintah ditulis ulang oleh AI dengan pola 5W1H, isi `.env`:
+
+```env
+SUMOPOD_API_KEY=sk-...
+SUMOPOD_MODEL=claude-haiku-5-5
+```
+
+Nama model harus persis seperti di tab Models dashboard Sumopod. Satu berita memakai satu permintaan AI, dengan teks sumber dipotong paling banyak 6.000 karakter dan jawaban paling banyak 2.500 token (`SUMOPOD_MAX_TOKENS`). Proses berpikir model dimatikan (`SUMOPOD_REASONING_EFFORT=none`) karena token berpikir ikut dibayar; kosongkan nilainya jika model yang dipilih menolak parameter itu. Pasang batas kredit kecil pada API key di dashboard Sumopod. Tanpa `SUMOPOD_API_KEY`, berita masuk berisi ringkasan saja.
+
+Gambar sampul dibuat dengan ekstensi PHP `gd` (dengan FreeType) memakai font Poppins (lisensi OFL, `resources/fonts/`). Tanpa `gd`, berita tetap masuk tanpa gambar.
+
+Setelah mengubah `.env`, jalankan `php artisan config:clear` jika config pernah di-cache.
+
 ## Masalah umum
 
 | Gejala | Penyebab / solusi |

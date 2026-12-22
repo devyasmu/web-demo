@@ -23,6 +23,7 @@
             'halaman' => 'Halaman',
             'kategori' => 'Kategori',
             'artikel' => 'Post/Artikel',
+            'ambil-berita' => 'Ambil Berita',
             'galeri' => 'Galeri',
             'program' => 'Program',
             'pengumuman' => 'Pengumuman',
@@ -325,6 +326,24 @@
                 <li>Centang <strong>Featured</strong> agar artikel juga tampil di beranda.</li>
             </ol>
             <div class="guide-tip">Unggah berita kegiatan maksimal 1–2 hari setelah acara, selagi masih hangat. Pengunjung (dan Google) menyukai website yang rutin diperbarui.</div>
+        </x-admin.guide-section>
+
+        <x-admin.guide-section id="ambil-berita" title="Ambil Berita" icon="bi bi-cloud-download"
+            :admin="route('admin.news-import.index')">
+            <p>Mengambil berita terbaru dari situs resmi pendidikan sebagai bahan artikel. Berita <strong>tidak pernah terbit otomatis</strong>.</p>
+            <ol>
+                <li>Buka <strong>Konten → Ambil Berita</strong> dan pilih sumbernya: Kemenag RI, Kanwil Kemenag Jatim, Kemendikdasmen, atau Direktorat SMP. Situs yayasan juga menampilkan SMK YASMU dan MA YASMU.</li>
+                <li>Centang paling banyak 5 berita. Berita berlabel <span class="badge bg-success">Pendidikan</span> ada di atas, dengan label jenjangnya (MTs/SMP, MA/SMA, SMK). Berita <span class="badge bg-warning text-dark">Opini/Feature</span> adalah tulisan pribadi penulisnya, sebaiknya dilewati.</li>
+                <li>Pilih kategori, lalu klik <strong>Ambil yang dipilih</strong>. Berita masuk ke <strong>Post/Artikel</strong> sebagai <span class="badge bg-warning text-dark">Draft</span> berlabel <span class="badge bg-info text-dark">Impor</span>.</li>
+                <li>Buka draf, periksa isinya, lalu centang <strong>Terbit</strong>.</li>
+            </ol>
+            <h6>Perbedaan sumber</h6>
+            <ul>
+                <li><strong>Situs pemerintah</strong>: isi ditulis ulang AI dengan pola 5W1H dan diberi gambar sampul otomatis berisi judul. Cocokkan nama, angka, dan tanggal dengan <strong>teks asli</strong> di atas form sebelum terbit. Gambar sampul boleh diganti foto milik sekolah.</li>
+                <li><strong>Lembaga yayasan</strong> (SMK YASMU, MA YASMU): isi dan foto disalin apa adanya, dan Google diarahkan ke berita aslinya.</li>
+            </ul>
+            <p>Sumber dan link ke berita asli otomatis tampil di bawah berita. Berita yang sudah pernah diambil ditandai <em>Sudah diambil</em>.</p>
+            <div class="guide-warn">Biarkan centang <strong>Sembunyikan dari Google</strong> pada berita dari situs pemerintah, kecuali Anda sudah menambahkan tulisan sendiri. Banyak artikel olahan dari situs lain bisa menurunkan peringkat seluruh website di Google. Cukup ambil beberapa berita setiap beberapa hari.</div>
         </x-admin.guide-section>
 
         <x-admin.guide-section id="galeri" title="Galeri" icon="bi bi-collection"

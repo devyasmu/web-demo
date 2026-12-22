@@ -1,7 +1,13 @@
 @extends('layouts.public')
 
-@section('title', $post->title . ' - ' . $siteSettings->site_name)
-@section('description', $post->excerpt ?: Str::limit(strip_tags($post->content), 160))
+@section('title', ($post->meta_title ?: $post->title) . ' - ' . $siteSettings->site_name)
+@section('description', $post->meta_description ?: ($post->excerpt ?: Str::limit(strip_tags($post->content), 160)))
+@if($post->is_noindex)
+    @section('robots', 'noindex, follow')
+@endif
+@if($post->canonical_to_source && $post->source_url)
+    @section('canonical', $post->source_url)
+@endif
 @section('og_type', 'article')
 @if($post->featured_image)
     @section('og_image', Storage::url($post->featured_image))
@@ -66,6 +72,14 @@
                     <div class="post-content">
                         {!! $post->content !!}
                     </div>
+
+                    @if($post->isImported())
+                        <div class="post-source mt-4 p-3 rounded border-start border-4">
+                            <i class="bi bi-link-45deg"></i>
+                            Sumber: <strong>{{ $post->source_name }}</strong>.
+                            <a href="{{ $post->source_url }}" target="_blank" rel="noopener">Baca berita aslinya</a>
+                        </div>
+                    @endif
 
                     <!-- Social Features -->
                     <x-social-features 
@@ -193,6 +207,11 @@
     color: var(--primary-color);
     margin-top: 2rem;
     margin-bottom: 1rem;
+}
+
+.post-source {
+    background-color: var(--section-bg-color);
+    border-color: var(--primary-color) !important;
 }
 
 .post-content img {

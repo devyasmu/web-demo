@@ -9,9 +9,14 @@
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title mb-0">Daftar Post</h5>
-                <a href="{{ route('admin.admin-posts.create') }}" class="btn btn-primary">
-                    <i class="bi bi-plus"></i> Tambah Post
-                </a>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('admin.news-import.index') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-cloud-download"></i> Ambil Berita
+                    </a>
+                    <a href="{{ route('admin.admin-posts.create') }}" class="btn btn-primary">
+                        <i class="bi bi-plus"></i> Tambah Post
+                    </a>
+                </div>
             </div>
             <div class="card-body">
                 @if($posts->count() > 0)
@@ -57,6 +62,12 @@
                                         @endif
                                         @if($post->is_featured)
                                             <span class="badge bg-primary">Featured</span>
+                                        @endif
+                                        @if($post->isImported())
+                                            <span class="badge bg-info text-dark" title="{{ $post->source_name }}">Impor</span>
+                                        @endif
+                                        @if($post->is_noindex)
+                                            <span class="badge bg-secondary" title="Tidak didaftarkan ke Google">Noindex</span>
                                         @endif
                                     </td>
                                     <td>{{ $post->created_at->format('d/m/Y') }}</td>

@@ -8,6 +8,9 @@ use Illuminate\Support\Str;
 
 class PostController extends Controller
 {
+    /** Asal berita impor hanya diisi sistem, tidak dari form. */
+    private const SOURCE_FIELDS = ['source_name', 'source_url', 'source_excerpt', 'canonical_to_source'];
+
     /**
      * Display a listing of the resource.
      */
@@ -41,14 +44,16 @@ class PostController extends Controller
             'meta_description' => 'nullable|string',
             'is_published' => 'boolean',
             'is_featured' => 'boolean',
+            'is_noindex' => 'boolean',
             'published_at' => 'nullable|date',
         ]);
 
-        $data = $request->all();
+        $data = $request->except(self::SOURCE_FIELDS);
         $data['user_id'] = auth()->id();
         $data['slug'] = $this->uniqueSlug($request->title);
         $data['is_published'] = $request->has('is_published');
         $data['is_featured'] = $request->has('is_featured');
+        $data['is_noindex'] = $request->has('is_noindex');
         $data['published_at'] = $this->publishedAt($request);
 
         if ($request->hasFile('featured_image')) {
@@ -93,13 +98,15 @@ class PostController extends Controller
             'meta_description' => 'nullable|string',
             'is_published' => 'boolean',
             'is_featured' => 'boolean',
+            'is_noindex' => 'boolean',
             'published_at' => 'nullable|date',
         ]);
 
-        $data = $request->all();
+        $data = $request->except(self::SOURCE_FIELDS);
         $data['slug'] = $this->uniqueSlug($request->title, $post->id);
         $data['is_published'] = $request->has('is_published');
         $data['is_featured'] = $request->has('is_featured');
+        $data['is_noindex'] = $request->has('is_noindex');
         $data['published_at'] = $this->publishedAt($request, $post->published_at);
 
         if ($request->hasFile('featured_image')) {

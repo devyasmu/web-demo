@@ -14,6 +14,26 @@
                 <form action="{{ route('admin.admin-posts.update', ['post' => $post->id]) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
+
+                    @if($post->isImported())
+                        <div class="alert alert-info">
+                            <div class="d-flex justify-content-between flex-wrap gap-2">
+                                <strong><i class="bi bi-cloud-download"></i> Berita impor dari {{ $post->source_name }}</strong>
+                                <a href="{{ $post->source_url }}" target="_blank" rel="noopener">Buka berita asli <i class="bi bi-box-arrow-up-right"></i></a>
+                            </div>
+                            @if($post->canonical_to_source)
+                                <p class="small mb-2">Disalin apa adanya dari lembaga yayasan. Google diarahkan ke berita aslinya (canonical), jadi tidak dianggap duplikat. Sumber dan link-nya otomatis tampil di bawah berita.</p>
+                            @else
+                                <p class="small mb-2">Cocokkan nama, angka, dan tanggal di konten dengan teks asli di bawah sebelum mencentang Terbit. Sumber dan link-nya otomatis tampil di bawah berita.</p>
+                            @endif
+                            @if($post->source_excerpt)
+                                <details>
+                                    <summary class="small">Lihat teks asli</summary>
+                                    <div class="small bg-white border rounded p-2 mt-2" style="max-height:300px;overflow:auto;white-space:pre-line">{{ $post->source_excerpt }}</div>
+                                </details>
+                            @endif
+                        </div>
+                    @endif
                     
                     <div class="mb-3">
                         <label for="title" class="form-label">Judul <span class="text-danger">*</span></label>
@@ -107,6 +127,18 @@
                                     <label class="form-check-label" for="is_featured">
                                         Featured
                                     </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="is_noindex" name="is_noindex"
+                                           value="1" {{ old('is_noindex', $post->is_noindex) ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="is_noindex">
+                                        Sembunyikan dari Google (noindex)
+                                    </label>
+                                    <div class="form-text">Biarkan tercentang untuk berita impor, kecuali Anda sudah menambahkan tulisan sendiri. Banyak artikel olahan AI dari situs lain bisa menurunkan peringkat seluruh website.</div>
                                 </div>
                             </div>
                         </div>

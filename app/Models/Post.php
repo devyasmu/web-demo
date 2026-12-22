@@ -23,11 +23,18 @@ class Post extends Model
         'is_featured',
         'views',
         'published_at',
+        'is_noindex',
+        'canonical_to_source',
+        'source_name',
+        'source_url',
+        'source_excerpt',
     ];
 
     protected $casts = [
         'is_published' => 'boolean',
         'is_featured' => 'boolean',
+        'is_noindex' => 'boolean',
+        'canonical_to_source' => 'boolean',
         'published_at' => 'datetime',
     ];
 
@@ -39,6 +46,11 @@ class Post extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function isImported(): bool
+    {
+        return filled($this->source_url);
     }
 
     public function scopePublished($query)

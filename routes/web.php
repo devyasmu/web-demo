@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\InstitutionContactController as AdminInstitutionContactController;
 use App\Http\Controllers\Admin\UpdateController;
+use App\Http\Controllers\Admin\NewsImportController;
 use App\Http\Controllers\Public\PostController;
 use App\Http\Controllers\Public\GalleryController;
 use App\Http\Controllers\Public\ContactController;
@@ -193,6 +194,10 @@ Route::prefix('admin')->middleware(['admin.hidden', 'auth'])->group(function () 
         'destroy' => 'admin.categories.destroy'
     ]);
     
+    // Ambil berita dari situs resmi (masuk sebagai draf)
+    Route::get('ambil-berita', [NewsImportController::class, 'index'])->name('admin.news-import.index');
+    Route::post('ambil-berita', [NewsImportController::class, 'store'])->middleware('throttle:6,1')->name('admin.news-import.store');
+
     // Posts
     Route::resource('admin-posts', AdminPostController::class)
         ->parameters(['admin-posts' => 'post'])

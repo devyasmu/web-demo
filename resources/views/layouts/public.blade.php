@@ -16,6 +16,9 @@
     @endif
 
     <link rel="canonical" href="@yield('canonical', url()->current())">
+    @hasSection('robots')
+        <meta name="robots" content="@yield('robots')">
+    @endif
 
     @if(isset($siteSettings))
         <meta name="description" content="@yield('description', $siteSettings->meta_description)">
