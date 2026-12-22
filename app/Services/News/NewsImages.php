@@ -3,7 +3,6 @@
 namespace App\Services\News;
 
 use App\Models\SiteSetting;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -18,6 +17,10 @@ class NewsImages
     private const WIDTH = 1200;
     private const HEIGHT = 630;
     private const MAX_DOWNLOAD_BYTES = 5 * 1024 * 1024;
+
+    public function __construct(private SafeFetcher $fetcher)
+    {
+    }
 
     public function cover(string $title, string $sourceName): ?string
     {
@@ -88,7 +91,7 @@ class NewsImages
         }
 
         try {
-            $response = Http::timeout(20)->get($url);
+            $response = $this->fetcher->get($url);
         } catch (\Throwable) {
             return null;
         }

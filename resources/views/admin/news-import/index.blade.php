@@ -7,7 +7,7 @@
 <div class="row">
     <div class="col-12">
         @if(empty($sources))
-            <div class="alert alert-warning">Tidak ada sumber berita yang aktif. Periksa <code>NEWS_SOURCES</code> di <code>.env</code>.</div>
+            <div class="alert alert-warning">Tidak ada sumber berita yang aktif. Aktifkan atau tambahkan sumber di menu <a href="{{ route('admin.news-sources.index') }}">Sumber Berita</a>.</div>
         @else
             <ul class="nav nav-pills flex-wrap gap-1 mb-3">
                 @foreach($sources as $key => $item)

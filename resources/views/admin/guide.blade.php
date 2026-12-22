@@ -24,6 +24,7 @@
             'kategori' => 'Kategori',
             'artikel' => 'Post/Artikel',
             'ambil-berita' => 'Ambil Berita',
+            'sumber-berita' => 'Sumber Berita',
             'galeri' => 'Galeri',
             'program' => 'Program',
             'pengumuman' => 'Pengumuman',
@@ -344,6 +345,19 @@
             </ul>
             <p>Sumber dan link ke berita asli otomatis tampil di bawah berita. Berita yang sudah pernah diambil ditandai <em>Sudah diambil</em>. Untuk membuang banyak draf sekaligus, centang di daftar Post/Artikel (atau klik <strong>Pilih semua draf impor</strong>), lalu <strong>Hapus terpilih</strong>.</p>
             <div class="guide-warn">Biarkan centang <strong>Sembunyikan dari Google</strong> pada berita dari situs pemerintah, kecuali Anda sudah menambahkan tulisan sendiri. Banyak artikel olahan dari situs lain bisa menurunkan peringkat seluruh website di Google. Cukup ambil beberapa berita setiap beberapa hari.</div>
+        </x-admin.guide-section>
+
+        <x-admin.guide-section id="sumber-berita" title="Sumber Berita" icon="bi bi-rss"
+            :admin="route('admin.news-sources.index')">
+            <p>Mengatur dari situs mana menu Ambil Berita mengambil berita, tanpa mengubah kode.</p>
+            <ol>
+                <li>Buka <strong>Konten → Sumber Berita</strong>, tempel alamat halaman daftar berita (misal <code>https://contoh.sch.id/berita</code>) atau alamat RSS-nya, lalu klik <strong>Periksa</strong>.</li>
+                <li>Sistem mengenali sendiri cara membacanya dan menampilkan judul-judul berita serta contoh isinya. Jika contoh isi kosong atau salah, jangan disimpan.</li>
+                <li>Pilih jenisnya: <strong>Situs pemerintah/umum</strong> (ditulis ulang AI, sampul otomatis, disembunyikan dari Google) atau <strong>Lembaga milik yayasan</strong> (parafrase ringan, foto asli, Google diarahkan ke berita asli).</li>
+                <li>Centang pernyataan izin, lalu <strong>Simpan sumber</strong>. Sumber langsung muncul sebagai tab di Ambil Berita.</li>
+            </ol>
+            <p>Tombol <strong>Matikan</strong> menyembunyikan sumber dari Ambil Berita di situs ini saja, termasuk sumber bawaan. Sumber tambahan bisa dihapus; berita yang sudah diambil darinya tetap ada.</p>
+            <div class="guide-warn">Situs yang menolak program (robots.txt atau HTTP 403) dan situs yang isinya dimuat dengan JavaScript tidak bisa ditambahkan. Jangan menambahkan media komersial (koran atau portal berita swasta) tanpa izin tertulis dari mereka.</div>
         </x-admin.guide-section>
 
         <x-admin.guide-section id="galeri" title="Galeri" icon="bi bi-collection"

@@ -2,9 +2,9 @@
 
 namespace App\Services\News;
 
+use App\Models\NewsSource;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -16,38 +16,69 @@ class NewsSources
 {
     private const LIST_CACHE_SECONDS = 600;
 
-    public function __construct(private HtmlExtractor $extractor)
-    {
+    public function __construct(
+        private HtmlExtractor $extractor,
+        private SafeFetcher $fetcher,
+    ) {
     }
 
     /**
-     * Sumber yang aktif untuk situs ini, urut sesuai config.
+     * Semua sumber yang tersedia untuk situs ini beserta statusnya (untuk menu Sumber Berita).
+     * Sumber bawaan dari config/news.php, sumber tambahan dari tabel news_sources.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function catalog(?string $host = null): array
+    {
+        $host = strtolower((string) ($host ?? parse_url((string) config('app.url'), PHP_URL_HOST)));
+        $builtinKeys = config('news.default', []);
+        if (in_array($host, config('news.own_hosts', []), true)) {
+            $builtinKeys = array_merge(config('news.own_sources', []), $builtinKeys);
+        }
+
+        $rows = $this->storedRows();
+        $allow = array_filter(array_map('trim', explode(',', (string) config('news.enabled'))));
+
+        $catalog = [];
+        foreach ($builtinKeys as $key) {
+            if ($definition = config("news.sources.{$key}")) {
+                $catalog[$key] = $definition + ['key' => $key, 'builtin' => true, 'active' => $rows[$key]->is_active ?? true];
+            }
+        }
+        foreach ($rows as $key => $row) {
+            if (! $row->builtin && $row->list_url && $row->link_pattern) {
+                $catalog[$key] = $row->toDefinition() + ['builtin' => false, 'active' => $row->is_active, 'id' => $row->id];
+            }
+        }
+
+        // NEWS_SOURCES di .env (opsional) membatasi sumber yang boleh dipakai situs ini.
+        foreach ($catalog as $key => $source) {
+            $catalog[$key]['env_blocked'] = $allow && ! in_array($key, $allow, true);
+        }
+
+        return $catalog;
+    }
+
+    /**
+     * Sumber yang aktif untuk situs ini, urut sesuai daftar.
      *
      * @return array<string, array<string, mixed>>
      */
     public function enabled(?string $host = null): array
     {
-        $all = config('news.sources', []);
-        $custom = trim((string) config('news.enabled'));
+        return array_filter($this->catalog($host), fn ($source) => $source['active'] && ! $source['env_blocked']);
+    }
 
-        if ($custom !== '') {
-            $keys = array_map('trim', explode(',', $custom));
-        } else {
-            $keys = config('news.default', []);
-            $host = strtolower((string) ($host ?? parse_url((string) config('app.url'), PHP_URL_HOST)));
-            if (in_array($host, config('news.own_hosts', []), true)) {
-                $keys = array_merge(config('news.own_sources', []), $keys);
-            }
+    /**
+     * @return array<string, NewsSource>
+     */
+    private function storedRows(): array
+    {
+        try {
+            return NewsSource::all()->keyBy('key')->all();
+        } catch (\Illuminate\Database\QueryException) {
+            return []; // tabel belum dimigrasi
         }
-
-        $enabled = [];
-        foreach ($keys as $key) {
-            if (isset($all[$key])) {
-                $enabled[$key] = $all[$key] + ['key' => $key];
-            }
-        }
-
-        return $enabled;
     }
 
     /**
@@ -65,7 +96,7 @@ class NewsSources
      */
     public function latest(array $source, bool $fresh = false): array
     {
-        $cacheKey = 'news-list:'.$source['key'];
+        $cacheKey = 'news-list:'.$source['key'].':'.md5($source['list']['url']);
         if (! $fresh && is_array($cached = Cache::get($cacheKey))) {
             return $this->hydrate($cached);
         }
@@ -169,33 +200,78 @@ class NewsSources
 
     private function fromRss(string $body, array $source): array
     {
-        $previous = libxml_use_internal_errors(true);
-        $xml = simplexml_load_string($body, 'SimpleXMLElement', LIBXML_NOCDATA | LIBXML_NONET);
-        libxml_use_internal_errors($previous);
-
-        if (! $xml || ! isset($xml->channel->item)) {
+        $xml = $this->parseFeed($body);
+        if (! $xml) {
             throw new RuntimeException("RSS {$source['name']} tidak dikenali.");
         }
 
         $items = [];
-        foreach ($xml->channel->item as $entry) {
-            $url = trim((string) $entry->link);
-            if (! preg_match($source['link'], $url)) {
+        foreach ($this->feedEntries($xml) as $entry) {
+            if (! preg_match($source['link'], $entry['url'])) {
                 continue;
             }
-
-            $content = $entry->children('http://purl.org/rss/1.0/modules/content/');
-            $items[] = [
-                'title' => $this->plain((string) $entry->title),
-                'url' => $url,
-                'summary' => Str::limit($this->plain((string) $entry->description), 500),
-                'published_at' => $this->date((string) $entry->pubDate),
-                'section' => $this->section($url, $source),
-                'html' => isset($content->encoded) ? (string) $content->encoded : null,
-            ];
+            $items[] = $entry + ['section' => $this->section($entry['url'], $source)];
         }
 
         return $items;
+    }
+
+    /**
+     * RSS 2.0 atau Atom, atau null bila bukan feed.
+     */
+    public function parseFeed(string $body): ?\SimpleXMLElement
+    {
+        if (! preg_match('/<(rss|feed)[\s>]/i', substr($body, 0, 2000))) {
+            return null;
+        }
+
+        $previous = libxml_use_internal_errors(true);
+        $xml = simplexml_load_string($body, 'SimpleXMLElement', LIBXML_NOCDATA | LIBXML_NONET);
+        libxml_use_internal_errors($previous);
+
+        return ($xml && (isset($xml->channel->item) || isset($xml->entry) || $xml->getName() === 'feed')) ? $xml : null;
+    }
+
+    /**
+     * @return array<int, array{title:string, url:string, summary:string, published_at:?string, html:?string}>
+     */
+    public function feedEntries(\SimpleXMLElement $xml): array
+    {
+        $entries = [];
+
+        if (isset($xml->channel->item)) {
+            foreach ($xml->channel->item as $entry) {
+                $content = $entry->children('http://purl.org/rss/1.0/modules/content/');
+                $entries[] = [
+                    'title' => $this->plain((string) $entry->title),
+                    'url' => trim((string) $entry->link),
+                    'summary' => Str::limit($this->plain((string) $entry->description), 500),
+                    'published_at' => $this->date((string) $entry->pubDate),
+                    'html' => isset($content->encoded) ? (string) $content->encoded : null,
+                ];
+            }
+
+            return $entries;
+        }
+
+        foreach ($xml->entry as $entry) {
+            $url = '';
+            foreach ($entry->link as $link) {
+                if (in_array((string) $link['rel'], ['', 'alternate'], true)) {
+                    $url = trim((string) $link['href']);
+                    break;
+                }
+            }
+            $entries[] = [
+                'title' => $this->plain((string) $entry->title),
+                'url' => $url,
+                'summary' => Str::limit($this->plain((string) ($entry->summary ?: $entry->content)), 500),
+                'published_at' => $this->date((string) ($entry->published ?: $entry->updated)),
+                'html' => isset($entry->content) ? (string) $entry->content : null,
+            ];
+        }
+
+        return $entries;
     }
 
     private function fromHtml(string $body, array $source): array
@@ -252,9 +328,7 @@ class NewsSources
 
     private function get(string $url)
     {
-        return Http::timeout(20)
-            ->withUserAgent('Mozilla/5.0 (compatible; '.config('app.name', 'Laravel').' news importer)')
-            ->get($url);
+        return $this->fetcher->get($url);
     }
 
     private function plain(string $text): string

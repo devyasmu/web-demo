@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\InstitutionContactController as AdminInstitutionContactController;
 use App\Http\Controllers\Admin\UpdateController;
 use App\Http\Controllers\Admin\NewsImportController;
+use App\Http\Controllers\Admin\NewsSourceController;
 use App\Http\Controllers\Public\PostController;
 use App\Http\Controllers\Public\GalleryController;
 use App\Http\Controllers\Public\ContactController;
@@ -197,6 +198,13 @@ Route::prefix('admin')->middleware(['admin.hidden', 'auth'])->group(function () 
     // Ambil berita dari situs resmi (masuk sebagai draf)
     Route::get('ambil-berita', [NewsImportController::class, 'index'])->name('admin.news-import.index');
     Route::post('ambil-berita', [NewsImportController::class, 'store'])->middleware('throttle:6,1')->name('admin.news-import.store');
+
+    // Sumber berita: tambah dari URL (deteksi otomatis), aktif/nonaktif, hapus
+    Route::get('sumber-berita', [NewsSourceController::class, 'index'])->name('admin.news-sources.index');
+    Route::post('sumber-berita/periksa', [NewsSourceController::class, 'check'])->middleware('throttle:10,1')->name('admin.news-sources.check');
+    Route::post('sumber-berita', [NewsSourceController::class, 'store'])->name('admin.news-sources.store');
+    Route::post('sumber-berita/{key}/aktif', [NewsSourceController::class, 'toggle'])->where('key', '[a-z0-9-]+')->name('admin.news-sources.toggle');
+    Route::delete('sumber-berita/{newsSource}', [NewsSourceController::class, 'destroy'])->whereNumber('newsSource')->name('admin.news-sources.destroy');
 
     // Posts
     Route::post('admin-posts/hapus-massal', [AdminPostController::class, 'bulkDestroy'])->name('admin.admin-posts.bulk-destroy');

@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Post;
 use App\Models\User;
 use App\Services\News\NewsSources;
+use App\Services\News\SafeFetcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -34,10 +35,17 @@ class NewsImportTest extends TestCase
         parent::setUp();
         Storage::fake('public');
         Cache::flush();
+        SafeFetcher::resolveUsing(fn () => ['93.184.216.34']); // tanpa DNS sungguhan
         config(['services.sumopod.key' => 'sk-uji', 'services.sumopod.model' => 'model-uji', 'news.enabled' => null]);
         $this->admin = User::factory()->create();
         $this->category = Category::create(['name' => 'Berita Pendidikan', 'slug' => 'berita-pendidikan']);
         $this->actingAs($this->admin);
+    }
+
+    protected function tearDown(): void
+    {
+        SafeFetcher::resolveUsing(null);
+        parent::tearDown();
     }
 
     public function test_page_lists_feed_with_labels_and_marks_imported_items(): void

@@ -240,7 +240,16 @@ Menu **Konten → Ambil Berita** mengambil berita terbaru, lalu berita yang dipi
 | `smk-yasmu` | SMK YASMU Gresik | Halaman berita | Diparafrase ringan AI (tanpa AI: disalin), foto asli, canonical ke berita asli |
 | `ma-yasmu` | MA YASMU | RSS + halaman berita | Diparafrase ringan AI (tanpa AI: disalin), foto asli, canonical ke berita asli |
 
-Semua situs memakai empat sumber pemerintah. `yasmumanyar.or.id` otomatis juga memakai `smk-yasmu` dan `ma-yasmu`. Untuk memilih sumber sendiri, isi `.env`, misalnya untuk madrasah:
+Semua situs memakai empat sumber pemerintah. `yasmumanyar.or.id` otomatis juga memakai `smk-yasmu` dan `ma-yasmu`.
+
+Menu **Konten → Sumber Berita** mengatur sumber tanpa mengubah kode (butuh migrasi tabel `news_sources`):
+
+- **Matikan/Aktifkan** sumber bawaan per situs, misalnya madrasah cukup memakai Kemenag.
+- **Tambah dari URL**: admin menempel alamat halaman berita atau RSS, sistem mendeteksi RSS/Atom atau pola link berita, menampilkan pratinjau, lalu admin memilih jenis (pemerintah/umum atau lembaga yayasan) dan mencentang pernyataan izin. Pola link selalu dibuat sistem dan terkunci ke domain sumber.
+
+Pengamanan saat mengambil halaman (`app/Services/News/SafeFetcher.php`): hanya http/https di port 80/443, alamat yang mengarah ke jaringan internal (127.x, 10.x, 192.168.x, 169.254.x, IPv6 lokal, dll.) ditolak termasuk lewat redirect, IP dikunci saat koneksi, ukuran halaman maks. 6 MB, dan program mengaku jujur sebagai pengambil berita. Situs yang menolak lewat `robots.txt` atau HTTP 401/403/429 tidak bisa ditambahkan.
+
+`NEWS_SOURCES` di `.env` masih bisa dipakai sebagai pembatas keras: jika diisi, hanya key yang tercantum yang muncul, misalnya:
 
 ```env
 NEWS_SOURCES=kemenag,kemenag-jatim
