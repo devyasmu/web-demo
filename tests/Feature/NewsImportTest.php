@@ -117,8 +117,46 @@ class NewsImportTest extends TestCase
             && str_contains($r['messages'][1]['content'], 'Isi lengkap berita PPG'));
     }
 
-    public function test_foundation_school_news_is_copied_as_is_with_photo_and_canonical(): void
+    public function test_foundation_school_news_is_paraphrased_with_photo_and_canonical(): void
     {
+        $this->fakeSources(aiReply: json_encode([
+            'judul' => 'Siswa SMK YASMU Belajar Produksi di PT Yakult Indonesia',
+            'ringkasan' => 'Siswa kelas XI berkunjung ke PT Yakult.',
+            'meta_judul' => 'Kunjungan Industri SMK YASMU ke PT Yakult',
+            'meta_deskripsi' => 'Siswa SMK YASMU melihat proses produksi PT Yakult.',
+            'bagian' => [['subjudul' => '', 'paragraf' => ['Siswa kelas XI SMK YASMU berkunjung ke PT Yakult di Mojokerto.']]],
+        ]));
+
+        $this->post('http://yasmumanyar.or.id/admin/ambil-berita', [
+            'source' => 'smk-yasmu', 'urls' => [self::SMK_URL], 'category_id' => $this->category->id,
+        ])->assertSessionHas('success');
+
+        $post = Post::sole();
+        $this->assertSame('Siswa SMK YASMU Belajar Produksi di PT Yakult Indonesia', $post->title);
+        $this->assertStringContainsString('<p>Siswa kelas XI SMK YASMU berkunjung', $post->content);
+        // Foto lain di dalam berita asli tetap ikut; foto utama diunduh dan tidak diulang di isi.
+        $this->assertStringContainsString('<figure><img src="https://smkyasmu.sch.id/uploads/berita/yakult-2.jpg"', $post->content);
+        $this->assertStringNotContainsString('<img src="'.self::SMK_IMAGE.'"', $post->content);
+        $this->assertFalse($post->is_noindex);
+        $this->assertTrue($post->canonical_to_source);
+        $this->assertSame('SMK YASMU Gresik', $post->source_name);
+        Storage::disk('public')->assertExists($post->featured_image);
+
+        // Gaya parafrase ringan untuk lembaga sendiri, dengan judul asli dari halaman berita.
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'sumopod')
+            && str_contains($r['messages'][0]['content'], 'sekolah milik yayasan sendiri')
+            && str_contains($r['messages'][1]['content'], 'Judul asli: Siswa SMK YASMU Kunjungi PT Yakult Indonesia')
+            && str_contains($r['messages'][1]['content'], 'kunjungan industri ke PT Yakult'));
+
+        $post->update(['is_published' => true, 'published_at' => now()->subHour()]);
+        $this->get(route('posts.show', $post->slug))->assertOk()
+            ->assertSee('<link rel="canonical" href="'.self::SMK_URL.'">', false)
+            ->assertDontSee('name="robots"', false);
+    }
+
+    public function test_foundation_school_news_is_copied_as_is_without_api_key(): void
+    {
+        config(['services.sumopod.key' => null]);
         $this->fakeSources();
 
         $this->post('http://yasmumanyar.or.id/admin/ambil-berita', [
@@ -131,18 +169,11 @@ class NewsImportTest extends TestCase
         $this->assertStringContainsString('<h2>Kegiatan</h2>', $post->content);
         $this->assertStringContainsString('<img src="'.self::SMK_IMAGE.'"', $post->content);
         $this->assertStringNotContainsString('onclick', $post->content);
+        $this->assertStringNotContainsString('<script', $post->content);
         $this->assertStringNotContainsString('Menu Navigasi', $post->content);
-        $this->assertFalse($post->is_noindex);
         $this->assertTrue($post->canonical_to_source);
-        $this->assertSame('SMK YASMU Gresik', $post->source_name);
         Storage::disk('public')->assertExists($post->featured_image);
-
         Http::assertNotSent(fn (Request $r) => str_contains($r->url(), 'sumopod'));
-
-        $post->update(['is_published' => true, 'published_at' => now()->subHour()]);
-        $this->get(route('posts.show', $post->slug))->assertOk()
-            ->assertSee('<link rel="canonical" href="'.self::SMK_URL.'">', false)
-            ->assertDontSee('name="robots"', false);
     }
 
     public function test_without_api_key_draft_uses_feed_summary(): void
@@ -255,7 +286,8 @@ class NewsImportTest extends TestCase
             .'<header><p>Menu Navigasi Profil Sejarah Sambutan Guru dan Tendik Berita Terkini Jurusan</p></header>'
             .'<article><div class="isi"><p onclick="x()">Siswa kelas XI melakukan kunjungan industri ke PT Yakult Indonesia di Mojokerto pada Senin pagi.</p>'
             .'<h2>Kegiatan</h2><p>Mereka melihat proses produksi dan pengemasan secara langsung bersama pembimbing pabrik.</p>'
-            .'<figure><img src="/uploads/berita/yakult.jpg" alt="Kunjungan"></figure><script>alert(1)</script></div></article></body></html>';
+            .'<figure><img src="/uploads/berita/yakult.jpg" alt="Kunjungan"></figure><p><img src="/uploads/berita/yakult-2.jpg" alt="Foto bersama"></p>'
+            .'<script>alert(1)</script></div></article></body></html>';
 
         $aiBody = $aiStatus === 200
             ? ['choices' => [['message' => ['role' => 'assistant', 'content' => "```json\n".($aiReply ?? '{}')."\n```"], 'finish_reason' => 'stop']]]

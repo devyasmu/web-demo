@@ -57,15 +57,20 @@ class NewsImporter
         $copy = $source['mode'] === 'copy';
 
         if ($copy) {
-            // Lembaga sendiri: isi dan foto apa adanya, Google diarahkan ke berita asli.
+            // Lembaga sendiri: foto asli, Google diarahkan ke berita asli. Isi diparafrase AI bila aktif.
             $title = $article['title'] ?: $item['title'];
-            $written = [
-                'title' => $title,
-                'excerpt' => Str::limit(str_replace("\n", ' ', $text), 250),
-                'meta_title' => Str::limit($title, 60, ''),
-                'meta_description' => Str::limit($article['summary'] ?: str_replace("\n", ' ', $text), 155, ''),
-                'content' => $article['html'] ?: '<p>'.e($text).'</p>',
-            ];
+            $written = $this->writer->enabled()
+                ? $this->writer->rewrite($title, $text, $source['name'], 'lembaga')
+                : [
+                    'title' => $title,
+                    'excerpt' => Str::limit(str_replace("\n", ' ', $text), 250),
+                    'meta_title' => Str::limit($title, 60, ''),
+                    'meta_description' => Str::limit($article['summary'] ?: str_replace("\n", ' ', $text), 155, ''),
+                    'content' => $article['html'] ?: '<p>'.e($text).'</p>',
+                ];
+            if ($this->writer->enabled()) {
+                $written['content'] .= $this->photos($article['html'], $article['image']);
+            }
             $image = $this->images->download($article['image']);
         } else {
             $item['title'] = $article['title'] ?: $item['title'];
@@ -90,6 +95,23 @@ class NewsImporter
             'source_url' => $item['url'],
             'source_excerpt' => Str::limit($text, 3000),
         ]);
+    }
+
+    /**
+     * Foto di dalam berita asli (selain foto utama) ditaruh di akhir isi hasil AI, paling banyak 3.
+     */
+    private function photos(string $html, ?string $featured): string
+    {
+        preg_match_all('/<img src="([^"]+)"[^>]*>/', $html, $matches, PREG_SET_ORDER);
+
+        $photos = collect($matches)
+            ->reject(fn ($m) => $featured && html_entity_decode($m[1]) === $featured)
+            ->unique(fn ($m) => $m[1])
+            ->take(3)
+            ->map(fn ($m) => '<figure>'.$m[0].'</figure>')
+            ->implode('');
+
+        return $photos;
     }
 
     /**

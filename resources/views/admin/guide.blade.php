@@ -340,7 +340,7 @@
             <h6>Perbedaan sumber</h6>
             <ul>
                 <li><strong>Situs pemerintah</strong>: isi ditulis ulang AI dengan pola 5W1H dan diberi gambar sampul otomatis berisi judul. Cocokkan nama, angka, dan tanggal dengan <strong>teks asli</strong> di atas form sebelum terbit. Gambar sampul boleh diganti foto milik sekolah.</li>
-                <li><strong>Lembaga yayasan</strong> (SMK YASMU, MA YASMU): isi dan foto disalin apa adanya, dan Google diarahkan ke berita aslinya.</li>
+                <li><strong>Lembaga yayasan</strong> (SMK YASMU, MA YASMU): judul dan kalimat diolah ringan oleh AI agar tidak sama persis, foto asli ikut diambil, dan Google diarahkan ke berita aslinya. Tanpa AI, isinya disalin apa adanya.</li>
             </ul>
             <p>Sumber dan link ke berita asli otomatis tampil di bawah berita. Berita yang sudah pernah diambil ditandai <em>Sudah diambil</em>.</p>
             <div class="guide-warn">Biarkan centang <strong>Sembunyikan dari Google</strong> pada berita dari situs pemerintah, kecuali Anda sudah menambahkan tulisan sendiri. Banyak artikel olahan dari situs lain bisa menurunkan peringkat seluruh website di Google. Cukup ambil beberapa berita setiap beberapa hari.</div>

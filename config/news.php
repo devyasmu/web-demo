@@ -9,8 +9,8 @@
 |
 | mode "rewrite": situs pemerintah. Isi ditulis ulang AI (5W1H), diberi
 |   gambar sampul buatan sistem, dan disembunyikan dari Google (noindex).
-| mode "copy": lembaga milik yayasan sendiri. Isi dan foto disalin apa
-|   adanya, dengan canonical ke berita aslinya.
+| mode "copy": lembaga milik yayasan sendiri. Foto asli diunduh, canonical ke
+|   berita aslinya. Isi diparafrase ringan oleh AI (tanpa AI: disalin apa adanya).
 |
 | Hanya situs yang mengizinkan dibaca program. Dindik Jatim tidak dipakai
 |   karena menolak akses otomatis (HTTP 403).

@@ -22,7 +22,7 @@
                                 <a href="{{ $post->source_url }}" target="_blank" rel="noopener">Buka berita asli <i class="bi bi-box-arrow-up-right"></i></a>
                             </div>
                             @if($post->canonical_to_source)
-                                <p class="small mb-2">Disalin apa adanya dari lembaga yayasan. Google diarahkan ke berita aslinya (canonical), jadi tidak dianggap duplikat. Sumber dan link-nya otomatis tampil di bawah berita.</p>
+                                <p class="small mb-2">Berita lembaga yayasan. Cocokkan nama dan tanggal dengan teks asli di bawah. Google diarahkan ke berita aslinya (canonical), jadi tidak dianggap duplikat. Sumber dan link-nya otomatis tampil di bawah berita.</p>
                             @else
                                 <p class="small mb-2">Cocokkan nama, angka, dan tanggal di konten dengan teks asli di bawah sebelum mencentang Terbit. Sumber dan link-nya otomatis tampil di bawah berita.</p>
                             @endif

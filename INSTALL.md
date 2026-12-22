@@ -237,8 +237,8 @@ Menu **Konten → Ambil Berita** mengambil berita terbaru, lalu berita yang dipi
 | `kemenag-jatim` | Kanwil Kemenag Jatim | Halaman berita | Ditulis ulang AI, sampul otomatis, `noindex` |
 | `kemendikdasmen` | Kemendikdasmen (siaran pers) | Beranda | Ditulis ulang AI, sampul otomatis, `noindex` |
 | `ditsmp` | Direktorat SMP | RSS | Ditulis ulang AI, sampul otomatis, `noindex` |
-| `smk-yasmu` | SMK YASMU Gresik | Halaman berita | Disalin apa adanya dengan foto, canonical ke berita asli |
-| `ma-yasmu` | MA YASMU | RSS + halaman berita | Disalin apa adanya dengan foto, canonical ke berita asli |
+| `smk-yasmu` | SMK YASMU Gresik | Halaman berita | Diparafrase ringan AI (tanpa AI: disalin), foto asli, canonical ke berita asli |
+| `ma-yasmu` | MA YASMU | RSS + halaman berita | Diparafrase ringan AI (tanpa AI: disalin), foto asli, canonical ke berita asli |
 
 Semua situs memakai empat sumber pemerintah. `yasmumanyar.or.id` otomatis juga memakai `smk-yasmu` dan `ma-yasmu`. Untuk memilih sumber sendiri, isi `.env`, misalnya untuk madrasah:
 
@@ -248,7 +248,7 @@ NEWS_SOURCES=kemenag,kemenag-jatim
 
 Dinas Pendidikan Jatim tidak dipakai karena situsnya menolak akses otomatis (HTTP 403). Sumber yang dibaca dari halaman (bukan RSS) bisa berhenti bekerja jika tampilan situsnya berubah; halaman Ambil Berita akan menampilkan pesan error untuk sumber itu saja.
 
-Agar isi berita pemerintah ditulis ulang oleh AI dengan pola 5W1H, isi `.env`:
+Agar isi berita ditulis ulang oleh AI (pola 5W1H untuk berita pemerintah, parafrase ringan untuk lembaga yayasan), isi `.env`:
 
 ```env
 SUMOPOD_API_KEY=sk-...

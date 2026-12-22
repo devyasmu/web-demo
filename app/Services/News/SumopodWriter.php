@@ -28,7 +28,10 @@ class SumopodWriter
     /**
      * @return array{title:string, excerpt:string, meta_title:string, meta_description:string, content:string}
      */
-    public function rewrite(string $title, string $text, string $sourceName): array
+    /**
+     * @param  string  $style  "5w1h" (berita pemerintah) atau "lembaga" (parafrase ringan berita lembaga sendiri)
+     */
+    public function rewrite(string $title, string $text, string $sourceName, string $style = '5w1h'): array
     {
         $source = Str::limit($text, self::MAX_SOURCE_CHARS, '');
 
@@ -39,10 +42,10 @@ class SumopodWriter
                 ->post(rtrim((string) config('services.sumopod.base_url'), '/').'/chat/completions', array_filter([
                     'reasoning_effort' => config('services.sumopod.reasoning_effort') ?: null,
                     'model' => $this->model(),
-                    'temperature' => 0.3,
+                    'temperature' => 0.5,
                     'max_tokens' => (int) config('services.sumopod.max_tokens', 2500),
                     'messages' => [
-                        ['role' => 'system', 'content' => $this->instructions()],
+                        ['role' => 'system', 'content' => $this->instructions($style)],
                         ['role' => 'user', 'content' => "Sumber: {$sourceName}\nJudul asli: {$title}\n\nIsi berita:\n{$source}"],
                     ],
                 ], fn ($value) => $value !== null));
@@ -62,20 +65,39 @@ class SumopodWriter
         return $this->parse((string) $response->json('choices.0.message.content'));
     }
 
-    private function instructions(): string
+    private function instructions(string $style): string
     {
-        return <<<'TXT'
-Anda redaktur situs web sekolah/madrasah. Tulis ulang berita yang diberikan menjadi artikel baru dengan kata-kata Anda sendiri, memakai pola 5W1H (apa, siapa, kapan, di mana, mengapa, bagaimana).
-
-Aturan:
-- Hanya pakai fakta dari sumber. Jangan menambah nama, angka, tanggal, kutipan, imbauan, atau latar belakang umum yang tidak ada di sumber.
-- Unsur 5W1H yang tidak ada di sumber dilewati, jangan dikarang.
-- Jangan menyalin kalimat sumber; susun ulang kalimat dan urutan penyampaian. Kutipan langsung boleh paling banyak satu, pendek, dengan nama pembicaranya.
-- Bahasa Indonesia baku yang mudah dibaca orang tua dan siswa. Panjang isi 250-350 kata; jika sumbernya pendek, tulis lebih pendek daripada mengarang.
+        $task = $style === 'lembaga'
+            ? <<<'TXT'
+Anda humas yayasan pendidikan. Berita berikut berasal dari sekolah milik yayasan sendiri. Tulis ulang supaya tidak sama persis dengan aslinya:
+- Ubah judul sedikit dengan kata-kata lain; maksudnya tetap sama dan tetap menyebut nama sekolah.
+- Susun ulang kalimat dan urutan paragraf dengan gaya berita sekolah yang hangat dan lugas.
+- Pertahankan semua nama orang, nama sekolah, jabatan, tanggal, tempat, angka, dan kutipan langsung apa adanya.
+- Panjang kurang lebih sama dengan aslinya, paling banyak 400 kata.
+TXT
+            : <<<'TXT'
+Anda wartawan situs web sekolah/madrasah. Tulis ulang berita yang diberikan menjadi artikel baru dengan kata-kata sendiri, memakai pola 5W1H (apa, siapa, kapan, di mana, mengapa, bagaimana):
 - Paragraf pertama menjawab apa, siapa, kapan, dan di mana.
+- Unsur 5W1H yang tidak ada di sumber dilewati, jangan dikarang.
+- Jangan menyalin kalimat sumber; susun ulang kalimat dan urutan penyampaian. Kutipan langsung paling banyak satu, pendek, dengan nama pembicaranya.
+- Panjang 250-350 kata; jika sumbernya pendek, tulis lebih pendek daripada mengarang.
+TXT;
+
+        return $task.<<<'TXT'
+
+
+Aturan isi:
+- Hanya pakai fakta dari sumber. Jangan menambah nama, angka, tanggal, kutipan, imbauan, atau latar belakang umum yang tidak ada di sumber.
+
+Gaya bahasa (harus terasa ditulis manusia, bukan AI):
+- Bahasa Indonesia baku yang luwes, seperti berita di koran daerah. Panjang kalimat bervariasi, ada yang pendek.
+- Jangan memakai frasa klise seperti "Dalam era", "Di era digital", "Tidak hanya itu", "Selain itu" di awal banyak paragraf, "Hal ini menunjukkan", "menjadi bukti nyata", "Secara keseluruhan", "Dengan demikian", "Pada akhirnya", "momen berharga", "langkah strategis", "sinergi", "komitmen nyata".
+- Jangan menutup dengan paragraf kesimpulan, harapan, atau ajakan moral yang tidak ada di sumber.
+- Jangan memakai tanda pisah panjang (—), poin-poin, atau emoji.
+- Subjudul hanya untuk isi di atas 300 kata, paling banyak 3. Berita pendek tanpa subjudul (isi "subjudul" dengan "").
 
 Balas HANYA dengan JSON valid tanpa teks lain, dengan bentuk:
-{"judul":"judul baru, maks 90 karakter","ringkasan":"1-2 kalimat","meta_judul":"maks 60 karakter","meta_deskripsi":"maks 155 karakter","bagian":[{"subjudul":"boleh kosong","paragraf":["...","..."]}]}
+{"judul":"judul baru, maks 90 karakter","ringkasan":"1-2 kalimat","meta_judul":"maks 60 karakter","meta_deskripsi":"maks 155 karakter","bagian":[{"subjudul":"","paragraf":["...","..."]}]}
 TXT;
     }
 

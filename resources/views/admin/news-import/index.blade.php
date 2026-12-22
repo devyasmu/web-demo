@@ -23,8 +23,12 @@
             @if($source['mode'] === 'copy')
                 <div class="alert alert-success">
                     <i class="bi bi-building"></i>
-                    <strong>{{ $source['name'] }}</strong> adalah lembaga yayasan sendiri. Isi dan foto berita <strong>disalin apa adanya</strong> tanpa AI,
-                    dan Google diarahkan ke berita aslinya (canonical) agar tidak dianggap duplikat.
+                    <strong>{{ $source['name'] }}</strong> adalah lembaga yayasan sendiri. Foto asli ikut diambil, dan Google diarahkan ke berita aslinya (canonical) agar tidak dianggap duplikat.
+                    @if($aiEnabled)
+                        Judul dan kalimatnya diolah ringan oleh AI (<code>{{ $aiModel }}</code>) agar tidak sama persis, tanpa mengubah nama, tanggal, dan kutipan.
+                    @else
+                        AI belum aktif, jadi isinya disalin apa adanya.
+                    @endif
                 </div>
             @else
                 <div class="alert {{ $aiEnabled ? 'alert-info' : 'alert-warning' }}">
